@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Independent neighborhood snapshot page with a profile-based default area. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View recent outage and power status reports for one Ghana neighborhood.">
+  <title>Area Summary | GRIDWATCH GH</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/api.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/summary.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
+      <a class="brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          <rect class="mark-frame" x="5.5" y="6.5" width="25" height="21" rx="4"></rect>
+          <path class="mark-pulse" d="M8 17h5l3-6 4 12 3-6h5"></path>
+          <path class="mark-base" d="M13 31h10"></path>
+        </svg>
+        GRIDWATCH GH
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
+      <div class="nav-links" id="primary-links">
+        <a href="index.html">Feed</a>
+        <a class="active" href="area-summary.html">Area Summary</a>
+        <a href="tips.html">Tips</a>
+        <a href="profile.html">Profile</a>
+        <a class="admin-link" href="admin.html" hidden>Admin</a>
+        <a class="auth-link" href="login.html">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container page-content">
+    <section class="section-block" aria-labelledby="summary-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Neighborhood snapshot</p>
+          <h1 id="summary-heading">Area Summary</h1>
+          <p class="section-description">A quick power-status snapshot for one selected neighborhood.</p>
+        </div>
+        <label class="area-picker" for="summary-area">Viewing area
+          <select id="summary-area" aria-label="Choose a neighborhood for the summary"></select>
+        </label>
+      </div>
+      <div class="summary-grid" id="summary-cards" aria-live="polite"></div>
+    </section>
+    <p class="section-description">Summary counts include reports from the last 24 hours. Visit the <a href="index.html">Feed</a> to browse individual reports across all areas.</p>
+  </main>
+
+  <footer class="site-footer"><div class="container">Area summaries are based on community reports and may not reflect official utility updates.</div></footer>
+</body>
+</html>
