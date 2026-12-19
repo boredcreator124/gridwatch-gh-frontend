@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GRIDWATCH GH is a community power outage log and backup planner for neighbourhoods across Ghana.">
+  <meta name="theme-color" content="#0f172a">
+  <title>GRIDWATCH GH | Live Power Outage Feed</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="feed">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="GRIDWATCH GH home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a class="nav-link" data-nav="feed" href="./index.html">Live Feed</a>
+        <a class="nav-link" data-nav="tips" href="./tips.html">Safety Tips</a>
+        <div class="nav-auth" id="navAuth"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="kicker kicker-light">Community-powered outage tracking</span>
+          <h1>Know the grid. <span>Plan your power.</span></h1>
+          <p class="hero-text">Live outage reports from neighbours across Ghana, so you can protect your appliances, charge what matters, and plan your day with confidence.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#reportComposerPanel">Post a report</a>
+            <a class="btn btn-outline-light" href="./tips.html">Browse safety tips</a>
+          </div>
+        </div>
+
+        <div class="hero-stats" aria-label="GRIDWATCH community statistics">
+          <div class="hero-stat">
+            <strong id="heroReports">—</strong>
+            <span>Reports logged</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroOutages">—</strong>
+            <span>Areas out now</span>
+          </div>
+          <div class="hero-stat">
+            <strong id="heroUsers">—</strong>
+            <span>Community members</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container page-main">
+      <div class="feed-layout">
+        <div class="feed-column">
+          <section class="panel" id="reportComposerPanel" aria-labelledby="reportComposerTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 class="panel-title" id="reportComposerTitle">Post a live report</h2>
+                <p class="panel-subtitle">Help your neighbourhood know what to expect.</p>
+              </div>
+              <span class="live-pill"><span class="live-dot"></span>Live</span>
+            </div>
+            <div id="reportComposer">
+              <p class="muted">Loading report form…</p>
+            </div>
+          </section>
+
+          <section class="panel filter-panel" aria-labelledby="filterTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 class="panel-title" id="filterTitle">Find reports</h2>
+                <p class="panel-subtitle">Search by area or narrow the feed by status and time.</p>
+              </div>
+            </div>
+
+            <div class="filter-grid">
+              <div class="field compact">
+                <label for="feedSearch">Search area or notes</label>
+                <input id="feedSearch" type="search" placeholder="e.g. East Legon, transformer" autocomplete="off">
+              </div>
+              <div class="field compact">
+                <label for="feedStatusFilter">Status</label>
+                <select id="feedStatusFilter">
+                  <option value="all">All</option>
+                  <option value="on">Power On</option>
+                  <option value="outage">Outage</option>
+                  <option value="low_voltage">Low Voltage / Fluctuating</option>
+                </select>
+              </div>
+              <div class="field compact">
+                <label for="feedRecencyFilter">Recency</label>
+                <select id="feedRecencyFilter">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="last24">Last 24 Hours</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <span class="results-count" id="feedResultsCount">Loading reports…</span>
+              <button class="btn btn-ghost btn-sm" id="feedClearFilters" type="button">Reset filters</button>
+            </div>
+          </section>
+
+          <section class="feed-section" aria-labelledby="feedTitle">
+            <div class="section-heading">
+              <div>
+                <h2 id="feedTitle">Live power status</h2>
+                <p class="section-subtitle">Recent updates from the GRIDWATCH community.</p>
+              </div>
+              <span class="live-pill"><span class="live-dot"></span>Community updates</span>
+            </div>
+            <div class="report-list" id="feedList" aria-live="polite">
+              <div class="panel"><p class="muted">Loading the live feed…</p></div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sidebar" aria-label="Community insights">
+          <section class="panel" aria-labelledby="areaSummaryTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 class="panel-title" id="areaSummaryTitle">Area summary</h2>
+                <p class="panel-subtitle">A 24-hour snapshot for one neighbourhood.</p>
+              </div>
+            </div>
+            <div class="field compact">
+              <label for="areaSummarySelect">Choose neighbourhood</label>
+              <select id="areaSummarySelect">
+                <option value="East Legon">East Legon</option>
+              </select>
+            </div>
+            <div id="areaSummaryContent" class="area-summary">
+              <p class="muted">Loading summary…</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="advisoryTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 class="panel-title" id="advisoryTitle">Official advisories</h2>
+                <p class="panel-subtitle">Safety guidance from the GRIDWATCH team.</p>
+              </div>
+              <a class="text-link" href="./tips.html">View all</a>
+            </div>
+            <div id="advisoryList" class="advisory-list">
+              <p class="muted">Loading advisories…</p>
+            </div>
+          </section>
+
+          <section class="panel promo-panel" aria-labelledby="promoTitle">
+            <h2 class="panel-title" id="promoTitle">Plan before the lights go out</h2>
+            <p>Track your neighbourhood's pattern, keep devices charged, and know exactly what to switch off when voltage drops.</p>
+            <a class="btn btn-primary btn-sm" href="./tips.html">Build safer power habits</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="./index.html" aria-label="GRIDWATCH GH home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+        </a>
+        <p>Community-powered outage tracking and backup planning for Ghana.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./index.html">Live Feed</a>
+        <a href="./tips.html">Safety Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>GRIDWATCH GH · Demo data is stored locally in your browser.</p>
+      <p>Built for community resilience.</p>
+    </div>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/feed.js"></script>
+</body>
+</html>

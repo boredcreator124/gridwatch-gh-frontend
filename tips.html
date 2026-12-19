@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practical safety and energy-saving guides for outages, inverters, batteries, generators, and sensitive electronics in Ghana.">
+  <meta name="theme-color" content="#0f172a">
+  <title>Safety &amp; Energy Tips | GRIDWATCH GH</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="tips">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="GRIDWATCH GH home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a class="nav-link" data-nav="feed" href="./index.html">Live Feed</a>
+        <a class="nav-link" data-nav="tips" href="./tips.html">Safety Tips</a>
+        <div class="nav-auth" id="navAuth"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div>
+          <span class="kicker kicker-light">Safety and savings</span>
+          <h1>Power smart. Protect what matters.</h1>
+          <p>Practical guidance for surge protection, load management, battery care, and generator safety, curated by the GRIDWATCH community.</p>
+        </div>
+        <div class="page-hero-aside">
+          <span class="page-hero-label">Tip hub</span>
+          <strong>4 categories</strong>
+          <span>Bookmark guides to revisit them from your profile.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container page-main">
+      <section class="panel tips-toolbar" aria-labelledby="tipsFilterTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 class="panel-title" id="tipsFilterTitle">Find the right guide</h2>
+            <p class="panel-subtitle">Search by keyword or browse a safety category.</p>
+          </div>
+        </div>
+
+        <div class="field compact search-field">
+          <label for="tipSearch">Search guides</label>
+          <input id="tipSearch" type="search" placeholder="Search surge, battery, generator, load…" autocomplete="off">
+        </div>
+
+        <div class="category-filter-wrap">
+          <span class="filter-label">Categories</span>
+          <div class="category-filters" id="tipCategoryFilters" aria-label="Filter safety tips by category">
+            <span class="muted">Loading categories…</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-bar">
+        <span class="results-count" id="tipsResultsCount">Loading guides…</span>
+        <span class="muted">Sign in to bookmark guides and find them on your profile.</span>
+      </div>
+
+      <div class="tips-grid" id="tipGrid" aria-live="polite">
+        <div class="panel"><p class="muted">Loading safety guides…</p></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="./index.html" aria-label="GRIDWATCH GH home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+        </a>
+        <p>Community-powered outage tracking and backup planning for Ghana.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./index.html">Live Feed</a>
+        <a href="./tips.html">Safety Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>GRIDWATCH GH · Demo data is stored locally in your browser.</p>
+      <p>Built for community resilience.</p>
+    </div>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/tips.js"></script>
+</body>
+</html>

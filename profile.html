@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="View and update your GRIDWATCH GH profile, backup setup, and bookmarked safety tips.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="robots" content="noindex">
+  <title>Your Profile | GRIDWATCH GH</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="GRIDWATCH GH home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a class="nav-link" data-nav="feed" href="./index.html">Live Feed</a>
+        <a class="nav-link" data-nav="tips" href="./tips.html">Safety Tips</a>
+        <div class="nav-auth" id="navAuth"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <span class="kicker">Your account</span>
+        <h1>Profile and bookmarks</h1>
+        <p>Keep your neighbourhood and backup details current, and revisit the guides you saved.</p>
+      </div>
+      <a class="btn btn-outline" href="./index.html">Back to live feed</a>
+    </div>
+
+    <div class="panel" id="profileLoading">
+      <p class="muted">Loading your profile…</p>
+    </div>
+
+    <div id="profileContent" hidden>
+      <div class="profile-layout">
+        <section class="panel profile-card" aria-labelledby="profileName">
+          <div class="profile-identity">
+            <div class="avatar avatar-lg" id="profileAvatar" aria-hidden="true">AM</div>
+            <div>
+              <h2 class="profile-name" id="profileName">Profile</h2>
+              <p class="profile-email" id="profileEmail"></p>
+              <span class="badge badge-role" id="profileRole">Community member</span>
+            </div>
+          </div>
+
+          <div class="profile-meta-list" id="profileDetails">
+            <p class="muted">Loading account details…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="editProfileTitle">
+          <div class="panel-heading">
+            <div>
+              <h2 class="panel-title" id="editProfileTitle">Edit profile</h2>
+              <p class="panel-subtitle">Updates apply immediately across the app.</p>
+            </div>
+          </div>
+
+          <div class="form-alert" id="profileFormError" role="alert" hidden></div>
+
+          <form id="profileForm" novalidate>
+            <div class="field">
+              <label for="profileNameInput">Full name</label>
+              <input id="profileNameInput" name="fullName" type="text" autocomplete="name" maxlength="80" required>
+            </div>
+
+            <div class="field">
+              <label for="profileNeighborhood">Neighbourhood</label>
+              <input id="profileNeighborhood" name="neighborhood" type="text" list="profileAreaOptions" autocomplete="address-level2" maxlength="80" required>
+              <datalist id="profileAreaOptions" data-area-options></datalist>
+            </div>
+
+            <div class="field">
+              <label for="profileBackup">Preferred backup setup</label>
+              <select id="profileBackup" name="backupSetup" required>
+                <option value="Inverter">Inverter</option>
+                <option value="Solar">Solar</option>
+                <option value="Power Bank">Power Bank</option>
+                <option value="Generator">Generator</option>
+                <option value="None">None</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Save changes</button>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel bookmarks-panel" aria-labelledby="bookmarksTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 class="panel-title" id="bookmarksTitle">Bookmarked safety tips</h2>
+            <p class="panel-subtitle">Your saved guides are stored with your account.</p>
+          </div>
+          <a class="text-link" href="./tips.html">Browse all tips</a>
+        </div>
+        <div id="bookmarkedTips" class="bookmark-list">
+          <p class="muted">Loading bookmarks…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="./index.html" aria-label="GRIDWATCH GH home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+        </a>
+        <p>Community-powered outage tracking and backup planning for Ghana.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./index.html">Live Feed</a>
+        <a href="./tips.html">Safety Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>GRIDWATCH GH · Demo data is stored locally in your browser.</p>
+      <p>Built for community resilience.</p>
+    </div>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/profile.js"></script>
+</body>
+</html>

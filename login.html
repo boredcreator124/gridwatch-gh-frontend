@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log in to GRIDWATCH GH to post outage reports, confirm community updates, and save safety tips.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="robots" content="noindex">
+  <title>Log In | GRIDWATCH GH</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="GRIDWATCH GH home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a class="nav-link" data-nav="feed" href="./index.html">Live Feed</a>
+        <a class="nav-link" data-nav="tips" href="./tips.html">Safety Tips</a>
+        <div class="nav-auth" id="navAuth"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page" id="mainContent">
+    <div class="container">
+      <div class="auth-layout">
+        <aside class="auth-intro">
+          <span class="kicker kicker-light">Welcome back</span>
+          <h1>Stay ahead of the grid.</h1>
+          <p>Log in to share live power updates, confirm reports from your area, and keep your essential devices protected.</p>
+
+          <ul class="auth-points">
+            <li>
+              <span class="auth-point-icon" aria-hidden="true">1</span>
+              <span>Report outages and restorations in seconds.</span>
+            </li>
+            <li>
+              <span class="auth-point-icon" aria-hidden="true">2</span>
+              <span>Confirm reports to help the community spot what is reliable.</span>
+            </li>
+            <li>
+              <span class="auth-point-icon" aria-hidden="true">3</span>
+              <span>Bookmark safety and energy-saving guides for later.</span>
+            </li>
+          </ul>
+
+          <p class="auth-intro-note">Your demo activity stays in this browser only.</p>
+        </aside>
+
+        <section class="panel auth-card" aria-labelledby="loginTitle">
+          <div class="auth-card-heading">
+            <h2 id="loginTitle">Log in to GRIDWATCH GH</h2>
+            <p class="panel-subtitle">Use your account or try one of the demo profiles below.</p>
+          </div>
+
+          <div class="form-alert" id="loginError" role="alert" hidden></div>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginEmail">Email address</label>
+              <input id="loginEmail" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Log in</button>
+          </form>
+
+          <p class="auth-switch">New to GRIDWATCH GH? <a href="./register.html">Create an account</a></p>
+
+          <div class="demo-box">
+            <div class="demo-box-heading">
+              <h3>Demo accounts</h3>
+              <span class="badge badge-neutral">For testing</span>
+            </div>
+
+            <div class="demo-account">
+              <div>
+                <strong>Regular user</strong>
+                <span>user@gridwatch.gh · password123</span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" data-demo-email="user@gridwatch.gh" data-demo-password="password123">Autofill</button>
+            </div>
+
+            <div class="demo-account">
+              <div>
+                <strong>Admin user</strong>
+                <span>admin@gridwatch.gh · admin123</span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" data-demo-email="admin@gridwatch.gh" data-demo-password="admin123">Autofill</button>
+            </div>
+
+            <p class="demo-note">Autofill fills the form so you can review the credentials before logging in.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="./index.html" aria-label="GRIDWATCH GH home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+        </a>
+        <p>Community-powered outage tracking and backup planning for Ghana.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./index.html">Live Feed</a>
+        <a href="./tips.html">Safety Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>GRIDWATCH GH · Demo data is stored locally in your browser.</p>
+      <p>Built for community resilience.</p>
+    </div>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

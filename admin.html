@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GRIDWATCH GH admin dashboard for outage report moderation, advisory publishing, and community metrics.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="robots" content="noindex">
+  <title>Admin Dashboard | GRIDWATCH GH</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-page="admin">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="GRIDWATCH GH home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary">
+        <a class="nav-link" data-nav="feed" href="./index.html">Live Feed</a>
+        <a class="nav-link" data-nav="tips" href="./tips.html">Safety Tips</a>
+        <div class="nav-auth" id="navAuth"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main" id="mainContent">
+    <div class="panel" id="adminLoading">
+      <p class="muted">Checking admin access…</p>
+    </div>
+
+    <section class="panel access-denied" id="accessDenied" hidden aria-labelledby="deniedTitle">
+      <div class="access-denied-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="kicker">Access denied</span>
+      <h1 id="deniedTitle">This dashboard is for administrators only.</h1>
+      <p>The account <strong id="deniedEmail"></strong> does not have admin permissions. You will be redirected to the live feed in <strong id="deniedCountdown">6s</strong>.</p>
+      <a class="btn btn-primary" href="./index.html">Return to live feed</a>
+    </section>
+
+    <div id="adminContent" hidden>
+      <div class="page-heading">
+        <div>
+          <span class="kicker">Admin workspace</span>
+          <h1>Moderation and insights</h1>
+          <p>Keep community reports trustworthy and publish official safety guidance.</p>
+        </div>
+        <a class="btn btn-outline" href="./index.html">View live feed</a>
+      </div>
+
+      <section class="metrics-grid" aria-label="Community summary metrics">
+        <article class="metric-card">
+          <span class="metric-label">Total reports</span>
+          <strong class="metric-value" id="metricTotalReports">—</strong>
+          <span class="metric-note">All time, across every area</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Active outage areas</span>
+          <strong class="metric-value" id="metricActiveAreas">—</strong>
+          <span class="metric-note">Latest status is outage or low voltage</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Registered users</span>
+          <strong class="metric-value" id="metricRegisteredUsers">—</strong>
+          <span class="metric-note">Community members with accounts</span>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="moderationTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 class="panel-title" id="moderationTitle">Outage report moderation</h2>
+            <p class="panel-subtitle">Verify trustworthy reports or delete false and spam entries.</p>
+          </div>
+          <span class="badge badge-admin">Admin only</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Status</th>
+                <th scope="col">Notes</th>
+                <th scope="col">Reporter</th>
+                <th scope="col">Logged</th>
+                <th scope="col">Confirms</th>
+                <th scope="col">Verification</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminReportRows">
+              <tr><td colspan="8" class="empty-cell">Loading reports…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="advisoryManagerTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 class="panel-title" id="advisoryManagerTitle">Official safety advisories</h2>
+            <p class="panel-subtitle">Publish, edit, or remove the guides shown in the tips hub.</p>
+          </div>
+        </div>
+
+        <div class="admin-advisory-layout">
+          <div class="admin-form-column">
+            <h3 id="advisoryFormTitle">Publish a new advisory</h3>
+            <div class="form-alert" id="advisoryFormError" role="alert" hidden></div>
+
+            <form id="advisoryForm" novalidate>
+              <input type="hidden" id="advisoryId" name="id" value="">
+
+              <div class="field">
+                <label for="advisoryTitle">Title</label>
+                <input id="advisoryTitle" name="title" type="text" maxlength="120" placeholder="e.g. Protect your inverter during brownouts" required>
+              </div>
+
+              <div class="field">
+                <label for="advisoryCategory">Category</label>
+                <select id="advisoryCategory" name="category" required>
+                  <option value="Surge Protection">Surge Protection</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="advisoryContent">Content</label>
+                <textarea id="advisoryContent" name="content" rows="7" maxlength="2000" placeholder="Write clear, practical guidance for the community…" required></textarea>
+                <span class="form-hint">Aim for 2 to 5 practical sentences.</span>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" id="advisorySubmitBtn" type="submit">Publish advisory</button>
+                <button class="btn btn-ghost" id="advisoryCancelBtn" type="button" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="admin-tip-column">
+            <div class="admin-tip-heading">
+              <h3>Published guides</h3>
+              <span class="badge badge-neutral" id="adminTipCount">0 guides</span>
+            </div>
+            <div class="admin-tip-list" id="adminTipList">
+              <p class="muted">Loading guides…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="./index.html" aria-label="GRIDWATCH GH home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">GRID<span>WATCH</span> <small>GH</small></span>
+        </a>
+        <p>Community-powered outage tracking and backup planning for Ghana.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="./index.html">Live Feed</a>
+        <a href="./tips.html">Safety Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>GRIDWATCH GH · Demo data is stored locally in your browser.</p>
+      <p>Built for community resilience.</p>
+    </div>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>
