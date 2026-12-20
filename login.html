@@ -1,64 +1,52 @@
-<!doctype html>
+﻿<!doctype html>
 <!-- Sign-in page for GRIDWATCH GH accounts. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in | GRIDWATCH GH</title>
-  <link rel="stylesheet" href="css/styles.css">
-  <script defer src="js/api.js"></script>
-  <script defer src="js/auth.js"></script>
-  <script defer src="js/login.js"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/login.js"></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <rect class="mark-frame" x="5.5" y="6.5" width="25" height="21" rx="4"></rect>
-          <path class="mark-pulse" d="M8 17h5l3-6 4 12 3-6h5"></path>
-          <path class="mark-base" d="M13 31h10"></path>
-        </svg>
+      <a class="brand" href="./index.html">
+        <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
         GRIDWATCH GH
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
       <div class="nav-links" id="primary-links">
-        <a href="index.html">Feed</a>
-        <a href="area-summary.html">Area Summary</a>
-        <a href="tips.html">Tips</a>
-        <a href="profile.html">Profile</a>
-        <a class="admin-link" href="admin.html" hidden>Admin</a>
-        <a class="auth-link active" href="login.html">Login</a>
+        <a href="./index.html#feed">Feed</a>
+        <a href="./area-summary.html">Area Summary</a>
+        <a href="./tips.html">Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a class="admin-link" href="./admin.html" hidden>Admin</a>
+        <a class="auth-link active" href="./login.html">Log In</a>
       </div>
     </nav>
   </header>
 
   <main class="container narrow-page">
     <section class="form-card auth-card" aria-labelledby="login-heading">
-      <span class="auth-symbol" aria-hidden="true">
-        <svg class="brand-mark" viewBox="0 0 36 36" focusable="false">
-          <rect class="mark-frame" x="5.5" y="6.5" width="25" height="21" rx="4"></rect>
-          <path class="mark-pulse" d="M8 17h5l3-6 4 12 3-6h5"></path>
-          <path class="mark-base" d="M13 31h10"></path>
-        </svg>
-      </span>
       <p class="eyebrow">Community power updates</p>
       <h1 id="login-heading">Welcome GridWatch GH</h1>
       <p class="section-description">Log in to share outage updates, confirm community reports, and save helpful tips.</p>
 
       <form id="login-form" class="stack-form">
-        <label for="login-identifier">Username or email</label>
-        <input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="Enter your username or email" required>
-
-        <label for="login-password">Password</label>
-        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <label>Username or email<input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="Enter your username or email" required></label>
+        <label>Password<input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
 
         <p class="form-message" id="login-message" role="status"></p>
         <button class="button button-primary full-width" type="submit">Log in</button>
       </form>
 
-      <p class="center-text">New to GRIDWATCH GH? <a href="register.html">Create an account</a></p>
+      <p class="center-text">New to GRIDWATCH GH? <a href="./register.html">Create an account</a></p>
     </section>
   </main>
 </body>
 </html>
+

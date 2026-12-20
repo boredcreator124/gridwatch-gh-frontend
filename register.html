@@ -1,33 +1,31 @@
-<!doctype html>
+﻿<!doctype html>
 <!-- Registration form for new GRIDWATCH GH accounts. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create account | GRIDWATCH GH</title>
-  <link rel="stylesheet" href="css/styles.css">
-  <script defer src="js/api.js"></script><script defer src="js/auth.js"></script><script defer src="js/register.js"></script>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/api.js"></script><script defer src="./js/auth.js"></script><script defer src="./js/register.js"></script>
 </head>
 <body>
   <header class="site-header"><nav class="navbar container" aria-label="Main navigation">
-    <a class="brand" href="index.html">
-      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-        <rect class="mark-frame" x="5.5" y="6.5" width="25" height="21" rx="4"></rect>
-        <path class="mark-pulse" d="M8 17h5l3-6 4 12 3-6h5"></path>
-        <path class="mark-base" d="M13 31h10"></path>
-      </svg>
+    <a class="brand" href="./index.html">
+      <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
       GRIDWATCH GH
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
-    <div class="nav-links" id="primary-links"><a href="index.html">Feed</a><a href="area-summary.html">Area Summary</a><a href="tips.html">Tips</a><a href="profile.html">Profile</a><a class="admin-link" href="admin.html" hidden>Admin</a><a class="auth-link" href="login.html">Login</a></div>
+    <div class="nav-links" id="primary-links"><a href="./index.html#feed">Feed</a>    <a href="./area-summary.html">Area Summary</a><a href="./tips.html">Tips</a><a href="./profile.html">Profile</a><a class="admin-link" href="./admin.html" hidden>Admin</a><a class="auth-link" href="./login.html">Log In</a></div>
   </nav></header>
   <main class="container narrow-page">
     <section class="form-card">
       <p class="eyebrow">Join your community</p><h1>Create an account</h1>
       <form id="register-form" class="stack-form">
         <label>Full name<input name="name" type="text" autocomplete="name" required maxlength="80"></label>
+        <label>Username<input name="username" type="text" autocomplete="username" required minlength="3" maxlength="254"></label>
         <label>Email address<input name="email" type="email" autocomplete="email" required></label>
-        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
         <label>Neighborhood<input name="area" type="text" list="known-areas" placeholder="e.g. Madina" required maxlength="70"><datalist id="known-areas"></datalist></label>
         <label>Backup power setup
           <select name="backup">
@@ -37,8 +35,9 @@
         <p class="form-message" id="register-message" role="status"></p>
         <button class="button button-primary full-width" type="submit">Create account</button>
       </form>
-      <p class="center-text">Already registered? <a href="login.html">Log in</a></p>
+      <p class="center-text">Already registered? <a href="./login.html">Log in</a></p>
     </section>
   </main>
 </body>
 </html>
+

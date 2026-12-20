@@ -20,18 +20,24 @@
     });
   }
 
-  function updateNavigation() {
-    const user = window.GridApi.getCurrentUser();
+  async function updateNavigation() {
+    let user;
+    try {
+      user = await window.GridApi.restoreSession();
+    } catch (error) {
+      console.warn(error.message);
+      user = null;
+    }
     const adminLink = document.querySelector(".admin-link");
     const authLink = document.querySelector(".auth-link");
     if (adminLink) adminLink.hidden = !user || user.role !== "admin";
     if (authLink && user) {
-      authLink.textContent = "Log out";
-      authLink.href = "#logout";
+      authLink.textContent = "Log Out";
+      authLink.href = "./index.html";
       authLink.addEventListener("click", async function (event) {
         event.preventDefault();
         await window.GridAuth.logout();
-        window.location.href = "index.html";
+        window.location.href = "./index.html";
       });
     }
 

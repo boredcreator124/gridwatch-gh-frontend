@@ -3,30 +3,41 @@
   async function renderSavedTips() {
     const target = document.getElementById("saved-tips");
     const user = window.GridApi.getCurrentUser();
-    if (!user || !user.savedTips || user.savedTips.length === 0) {
-      target.innerHTML = '<div class="empty-state">No saved tips yet. Browse <a href="tips.html">community tips</a> to bookmark one.</div>';
+    if (!user) {
+      target.innerHTML = '<div class="empty-state">No saved tips yet. Browse <a href="./tips.html">community tips</a> to bookmark one.</div>';
       return;
     }
 
-    const tips = await window.GridApi.getTips();
-    const saved = tips.filter(function (tip) { return user.savedTips.includes(tip.id); });
+    const saved = await window.GridApi.getTips({ bookmarked: true });
+    if (saved.length === 0) {
+      target.innerHTML = '<div class="empty-state">No saved tips yet. Browse <a href="./tips.html">community tips</a> to bookmark one.</div>';
+      return;
+    }
     target.innerHTML = saved.map(function (tip) {
       return '<article class="tip-card"><span class="tip-category">' + window.escapeText(tip.category) + '</span><h3>' + window.escapeText(tip.title) +
-        '</h3><p>' + window.escapeText(tip.text) + '</p><button class="confirm-button" type="button" data-unsave="' +
+        '</h3><p>' + window.escapeText(tip.body) + '</p><button class="confirm-button" type="button" data-unsave="' +
         window.escapeText(tip.id) + '">Remove bookmark</button></article>';
     }).join("");
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    const user = window.GridApi.getCurrentUser();
+  document.addEventListener("DOMContentLoaded", async function () {
     const form = document.getElementById("profile-form");
     const message = document.getElementById("profile-message");
     const logoutButton = document.getElementById("logout-button");
+    let user = null;
+    try {
+      user = await window.GridApi.restoreSession();
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add("error");
+      user = null;
+    }
     if (!user) {
       document.getElementById("profile-login-prompt").hidden = false;
     } else {
       form.hidden = false;
       logoutButton.hidden = false;
+      form.elements.username.value = user.username || "";
       form.elements.name.value = user.name;
       form.elements.email.value = user.email;
       form.elements.area.value = user.area;
@@ -52,14 +63,24 @@
     });
     logoutButton.addEventListener("click", async function () {
       await window.GridAuth.logout();
-      window.location.href = "index.html";
+      window.location.href = "./index.html";
     });
     document.getElementById("saved-tips").addEventListener("click", async function (event) {
       const button = event.target.closest("[data-unsave]");
       if (!button) return;
-      await window.GridApi.toggleSavedTip(button.dataset.unsave);
-      await renderSavedTips();
+      try {
+        await window.GridApi.toggleSavedTip(button.dataset.unsave);
+        await renderSavedTips();
+      } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("error");
+      }
     });
-    renderSavedTips();
+    try {
+      await renderSavedTips();
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add("error");
+    }
   });
 })();

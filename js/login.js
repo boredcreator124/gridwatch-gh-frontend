@@ -8,9 +8,11 @@ document.addEventListener("DOMContentLoaded", function () {
     message.classList.remove("error");
     try {
       await window.GridApi.signIn(form.elements.identifier.value, form.elements.password.value);
-      window.location.href = "index.html";
+      window.location.href = "./profile.html";
     } catch (error) {
-      message.textContent = error.message;
+      message.textContent = error.status === 401
+        ? "Username or password is incorrect. If you don't have an account, create one below."
+        : error.message;
       message.classList.add("error");
     }
   });

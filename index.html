@@ -1,70 +1,62 @@
-<!doctype html>
-<!-- GRIDWATCH GH community feed for browsing and posting individual reports. -->
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Community power outage reports and area updates across Ghana.">
-  <title>GRIDWATCH GH | Live outage feed</title>
-  <link rel="stylesheet" href="css/styles.css">
-  <script defer src="js/api.js"></script>
-  <script defer src="js/auth.js"></script>
-  <script defer src="js/feed.js"></script>
+  <title>GRIDWATCH GH | Community outage log</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/api.js"></script>
+  <script defer src="./js/auth.js"></script>
+  <script defer src="./js/feed.js"></script>
+  <script defer src="./js/advisories.js"></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-          <rect class="mark-frame" x="5.5" y="6.5" width="25" height="21" rx="4"></rect>
-          <path class="mark-pulse" d="M8 17h5l3-6 4 12 3-6h5"></path>
-          <path class="mark-base" d="M13 31h10"></path>
-        </svg>
+      <a class="brand" href="./index.html">
+        <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
         GRIDWATCH GH
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
       <div class="nav-links" id="primary-links">
-        <a class="active" href="index.html">Feed</a>
-        <a href="area-summary.html">Area Summary</a>
-        <a href="tips.html">Tips</a>
-        <a href="profile.html">Profile</a>
-        <a class="admin-link" href="admin.html" hidden>Admin</a>
-        <a class="auth-link" href="login.html">Login</a>
+        <a href="./index.html#feed">Feed</a>
+        <a href="./area-summary.html">Area Summary</a>
+        <a href="./tips.html">Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a class="admin-link" href="./admin.html" hidden>Admin</a>
+        <a class="auth-link" href="./login.html">Log In</a>
       </div>
     </nav>
   </header>
 
   <main class="container page-content">
-    <section class="section-block" aria-labelledby="feed-heading">
+    <section class="section-block advisory-strip" id="advisory-strip" aria-label="Community advisories" hidden></section>
+    <section class="section-block" id="feed" aria-labelledby="feed-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Community feed</p>
           <h1 id="feed-heading">Live Outage Feed</h1>
-          <p class="section-description">See community updates and confirm what is happening nearby.</p>
+          <p class="section-description">Browse individual reports across all areas. For a quick snapshot of one area, open the <a href="./area-summary.html">Area Summary</a>.</p>
         </div>
         <button class="button button-primary" id="open-report" type="button">+ Post report</button>
       </div>
-
       <form class="filter-row" id="filter-form" role="search">
         <label class="sr-only" for="area-search">Search by area</label>
-        <input id="area-search" type="search" placeholder="Search by area (e.g. Haatso, East Legon, Kumasi)...">
+        <input id="area-search" type="search" placeholder="Search by area...">
         <label class="sr-only" for="status-filter">Filter by status</label>
         <select id="status-filter">
-          <option value="">All statuses</option>
-          <option>Power On</option>
-          <option>Outage</option>
-          <option>Low Voltage / Fluctuating</option>
+          <option value="">All statuses</option><option>Power On</option><option>Outage</option><option>Low Voltage / Fluctuating</option>
+        </select>
+        <label class="sr-only" for="recency-filter">Filter by recency</label>
+        <select id="recency-filter">
+          <option value="">Any time</option><option value="1">Past hour</option><option value="24">Past 24 hours</option><option value="168">Past 7 days</option>
         </select>
         <label class="sr-only" for="sort-order">Sort reports</label>
-        <select id="sort-order">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
+        <select id="sort-order"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+        <button class="text-button clear-filters" id="clear-filters" type="button">Clear filters</button>
       </form>
-
-      <div class="filter-actions">
-        <button class="text-button" id="clear-filters" type="button">Clear filters</button>
-      </div>
       <p class="form-message" id="feed-message" role="status"></p>
       <div class="feed-list" id="report-list" aria-live="polite"></div>
     </section>
@@ -74,29 +66,20 @@
     <form class="form-card modal-card" id="report-form">
       <div class="modal-heading">
         <div><p class="eyebrow">Community update</p><h2 id="report-dialog-title">Post a report</h2></div>
-        <button class="icon-button" type="button" id="close-report" aria-label="Close form">×</button>
+        <button class="icon-button" type="button" id="close-report" aria-label="Close form">Ã—</button>
       </div>
-      <p class="form-note" id="report-login-note" hidden>Please <a href="login.html">log in</a> before posting a report.</p>
-      <label>Area
-        <input name="area" type="text" list="known-areas" placeholder="e.g. Haatso" required maxlength="70">
-        <datalist id="known-areas"></datalist>
-      </label>
-      <label>Status
-        <select name="status" required>
-          <option>Power On</option><option>Outage</option><option>Low Voltage / Fluctuating</option>
-        </select>
-      </label>
-      <label>Notes
-        <textarea name="notes" rows="3" maxlength="400" placeholder="Add helpful details (optional)"></textarea>
-      </label>
-      <label>Duration (optional)
-        <input name="duration" type="text" maxlength="60" placeholder="e.g. Since 2:30 pm">
-      </label>
+      <p class="form-note" id="report-login-note" hidden>Please <a href="./login.html">log in</a> before posting a report.</p>
+      <div id="report-fields">
+        <label>Area<input name="area" type="text" list="known-areas" placeholder="e.g. Haatso" required maxlength="70"><datalist id="known-areas"></datalist></label>
+        <label>Status<select name="status" required><option>Power On</option><option>Outage</option><option>Low Voltage / Fluctuating</option></select></label>
+        <label>Notes<textarea name="notes" rows="3" maxlength="400" placeholder="Add helpful details (optional)"></textarea></label>
+        <label>Estimated duration<input name="duration" type="text" maxlength="60" placeholder="e.g. Since 2:30 pm"></label>
+      </div>
       <p class="form-message" id="report-message" role="status"></p>
-      <div class="form-actions"><button class="button button-secondary" type="button" id="cancel-report">Cancel</button><button class="button button-primary" type="submit">Share report</button></div>
+      <div class="form-actions"><button class="button button-secondary" type="button" id="cancel-report">Cancel</button><button class="button button-primary" id="submit-report" type="submit">Share report</button></div>
     </form>
   </dialog>
-
   <footer class="site-footer"><div class="container">Community-powered updates for Ghana. Check official sources during emergencies.</div></footer>
 </body>
 </html>
+

@@ -1,4 +1,4 @@
-// Creates a local account and starts its session.
+// Creates a backend account and starts its session.
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("register-form");
   const message = document.getElementById("register-message");
@@ -10,10 +10,11 @@ document.addEventListener("DOMContentLoaded", function () {
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     message.textContent = "";
+    message.classList.remove("error");
     const details = Object.fromEntries(new FormData(form).entries());
     try {
       await window.GridApi.createAccount(details);
-      window.location.href = "index.html";
+      window.location.href = "./profile.html";
     } catch (error) {
       message.textContent = error.message;
       message.classList.add("error");
