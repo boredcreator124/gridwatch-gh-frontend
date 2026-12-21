@@ -22,10 +22,19 @@ function clearSession() {
   localStorage.removeItem("currentUser");
 }
 
-function showMessage(id, text) {
+function showMessage(id, text, isError) {
   var el = document.getElementById(id);
   if (el) {
     el.textContent = text;
+    el.classList.toggle("error", Boolean(isError));
+  }
+}
+
+function showAuthMessage(id) {
+  var message = sessionStorage.getItem("auth-message");
+  if (message) {
+    sessionStorage.removeItem("auth-message");
+    showMessage(id, message);
   }
 }
 
@@ -150,6 +159,7 @@ async function setupLoginPage() {
       });
 
       saveSession(data);
+      sessionStorage.setItem("auth-message", "Login successful.");
 
       if (data.user.role === "admin") {
         window.location.href = "./admin.html";
@@ -158,9 +168,9 @@ async function setupLoginPage() {
       }
     } catch (error) {
       if (error.message.indexOf("incorrect") !== -1) {
-        showMessage("login-message", "Username or password is incorrect.");
+        showMessage("login-message", "Username/email or password is incorrect.", true);
       } else {
-        showMessage("login-message", error.message);
+        showMessage("login-message", error.message, true);
       }
     }
   };
@@ -188,9 +198,10 @@ async function setupRegisterPage() {
     try {
       var data = await apiRequest("/auth/register", "POST", details);
       saveSession(data);
+      sessionStorage.setItem("auth-message", "Account created successfully. You are now logged in.");
       window.location.href = "./profile.html";
     } catch (error) {
-      showMessage("register-message", error.message);
+      showMessage("register-message", error.message, true);
     }
   };
 }
@@ -220,6 +231,7 @@ async function setupProfilePage() {
   form.elements.email.value = user.email || "";
   form.elements.area.value = user.area || "";
   form.elements.backup.value = user.backup || "None";
+  showAuthMessage("profile-message");
 
   form.onsubmit = async function (event) {
     event.preventDefault();
@@ -671,6 +683,7 @@ async function setupAdminPage() {
 
   denied.hidden = true;
   content.hidden = false;
+  showAuthMessage("admin-auth-message");
 
   loadAdminMetrics();
   loadAdminReports();

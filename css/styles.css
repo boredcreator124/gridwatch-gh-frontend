@@ -87,9 +87,9 @@ h1, h2, h3 { color: var(--navy); line-height: 1.2; }
 h1, h2 { margin-bottom: 6px; font-size: clamp(1.65rem, 3vw, 2rem); text-transform: uppercase; }
 h3 { margin-bottom: 0; font-size: 1.15rem; }
 .section-description { margin-bottom: 0; color: var(--muted); }
-.area-picker { display: grid; min-width: 200px; gap: 5px; font-size: .9rem; }
+.area-picker { display: grid; width: min(100%, 420px); gap: 5px; font-size: .9rem; }
 
-.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
 .summary-card, .report-card, .tip-card, .metric-card, .content-panel {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -146,7 +146,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .text-button:hover { color: var(--navy); text-decoration: underline; }
 .form-message { min-height: 1.25em; margin: 8px 0 0; color: var(--green-hover); font-size: .88rem; }
 .form-message:empty { display: none; }
-.form-message.error { color: var(--navy); font-weight: 700; }
+.form-message.error { color: #b42318; font-weight: 700; }
 
 .feed-list, .saved-list, .tips-grid, .admin-list { display: grid; gap: 12px; }
 .report-card {
@@ -162,7 +162,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .report-notes { margin: 8px 0 5px; color: var(--navy); overflow-wrap: anywhere; }
 .report-subline { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .82rem; }
 .report-duration { color: var(--muted); }
-.report-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+.report-actions { display: flex; max-width: 100%; flex: 0 0 auto; flex-wrap: wrap; align-items: center; gap: 12px; }
 .badge {
   display: inline-flex;
   align-items: center;
@@ -177,18 +177,23 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .status-outage { color: var(--white); background: var(--slate); }
 .status-low-voltage { border-color: #bfdbfe; color: var(--blue); background: var(--blue-soft); }
 .verified {
-  display: inline-grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  place-items: center;
-  border-radius: 50%;
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
   color: var(--white);
   background: var(--blue);
-  font-size: 1.1rem;
+  font-size: .78rem;
   font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 .confirm-button {
+  max-width: 100%;
+  min-width: 0;
   min-height: 38px;
   padding: 6px 12px;
   border: 1px solid #b9c7d6;
@@ -197,7 +202,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   background: var(--white);
   font-size: .88rem;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 .confirm-button:hover { border-color: var(--blue); background: var(--blue-soft); }
 .confirm-button:disabled { cursor: default; color: var(--muted); background: var(--page); }
@@ -266,8 +272,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   .filter-row { grid-template-columns: 1fr 1fr; }
   .filter-row input { grid-column: 1 / -1; }
   .clear-filters { justify-self: start; }
-  .report-card { align-items: flex-start; }
-  .report-actions { flex-direction: column; align-items: flex-end; }
+  .report-card { align-items: flex-start; flex-direction: column; }
+  .report-actions { width: 100%; flex: 1 1 auto; justify-content: flex-start; }
   .content-grid, .profile-layout { grid-template-columns: 1fr; }
   .metric-grid { grid-template-columns: 1fr; }
   .tip-toolbar { align-items: stretch; flex-direction: column; }
