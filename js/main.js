@@ -1,335 +1,836 @@
-﻿(function () {
-  var KEYS = { token: "gridwatch-auth-token", currentUser: "gridwatch-current-user" };
-  var API = String(window.GRIDWATCH_API_URL || "http://127.0.0.1:3001/api").replace(/\/+$/, "");
-  var AREAS = ["East Legon", "Madina", "Haatso", "Kumasi"];
-  var sessionPromise;
+﻿var API_URL = window.GRIDWATCH_API_URL || "http://127.0.0.1:3001/api";
 
-  function $(id) { return document.getElementById(id); }
-  function esc(v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-      return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
-    });
+function getToken() {
+  return localStorage.getItem("token");
+}
+
+function getCurrentUser() {
+  var user = localStorage.getItem("currentUser");
+  if (user) {
+    return JSON.parse(user);
   }
-  function msg(el, text, err) { if (el) { el.textContent = text || ""; el.classList.toggle("error", !!err); } }
-  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function storeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  function getUser() { var s = storeGet(KEYS.currentUser); return s ? JSON.parse(s) : null; }
-  function saveUser(user) { storeSet(KEYS.currentUser, JSON.stringify(user)); return user; }
-  function clearSession() { storeDel(KEYS.token); storeDel(KEYS.currentUser); sessionPromise = Promise.resolve(null); }
-  function setSession(data) {
-    if (!data || !data.token || !data.user) throw new Error("Invalid sign-in response.");
-    storeSet(KEYS.token, data.token); saveUser(data.user); sessionPromise = Promise.resolve(data.user); return data.user;
+  return null;
+}
+
+function saveSession(data) {
+  localStorage.setItem("token", data.token);
+  localStorage.setItem("currentUser", JSON.stringify(data.user));
+}
+
+function clearSession() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("currentUser");
+}
+
+function showMessage(id, text) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.textContent = text;
+  }
+}
+
+async function apiRequest(path, method, body) {
+  var options = {
+    method: method || "GET",
+    headers: {}
+  };
+
+  if (body) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
   }
 
-  async function api(path, options) {
-    options = options || {};
-    var headers = { Accept: "application/json" };
-    var token = storeGet(KEYS.token);
-    if (token) headers.Authorization = "Bearer " + token;
-    if (options.body) headers["Content-Type"] = "application/json";
-    var res;
-    try { res = await fetch(API + path, { method: options.method || "GET", headers: headers, body: options.body, credentials: "include" }); }
-    catch (e) { throw new Error("Cannot reach the GRIDWATCH backend. Start it and check the API URL."); }
-    var data; try { data = await res.json(); } catch (e) { throw new Error("Backend returned an invalid response."); }
-    if (!res.ok) { var err = new Error(data.error || "Request failed."); err.status = res.status; throw err; }
-    return data;
+  var token = getToken();
+  if (token) {
+    options.headers["Authorization"] = "Bearer " + token;
   }
 
-  async function restoreSession(force) {
-    if (force || !sessionPromise) {
-      sessionPromise = (async function () {
-        try { return saveUser((await api("/auth/me")).user); }
-        catch (e) { if (e.status === 401) { clearSession(); return null; } throw e; }
-      })();
+  var response = await fetch(API_URL + path, options);
+  var data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong");
+  }
+
+  return data;
+}
+
+async function loadCurrentUser() {
+  var token = getToken();
+  if (!token) {
+    clearSession();
+    return null;
+  }
+
+  try {
+    var data = await apiRequest("/auth/me", "GET");
+    localStorage.setItem("currentUser", JSON.stringify(data.user));
+    return data.user;
+  } catch (error) {
+    clearSession();
+    return null;
+  }
+}
+
+function setupNav() {
+  var user = getCurrentUser();
+  var adminLink = document.querySelector(".admin-link");
+  var authLink = document.querySelector(".auth-link");
+
+  if (adminLink) {
+    if (user && user.role === "admin") {
+      adminLink.hidden = false;
+    } else {
+      adminLink.hidden = true;
     }
-    return sessionPromise;
   }
 
-  function formatTime(value) { var d = new Date(value); return isNaN(d.getTime()) ? "Time unavailable" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); }
-  function fillAreas(select, items, showLabels) {
-    if (!select) return;
-    select.innerHTML = items.map(function (a) { var s = esc(a); return '<option value="' + s + '">' + (showLabels ? s : "") + "</option>"; }).join("");
+  if (authLink) {
+    if (user) {
+      authLink.textContent = "Log Out";
+      authLink.href = "#";
+      authLink.onclick = async function (event) {
+        event.preventDefault();
+        try {
+          await apiRequest("/auth/logout", "POST");
+        } catch (error) {
+        }
+        clearSession();
+        window.location.href = "./index.html";
+      };
+    } else {
+      authLink.textContent = "Log In";
+      authLink.href = "./login.html";
+    }
   }
 
-  async function setupNav() {
-    var user = null; try { user = await restoreSession(); } catch (e) {}
-    var adminLink = document.querySelector(".admin-link");
-    var authLink = document.querySelector(".auth-link");
-    if (adminLink) adminLink.hidden = !(user && user.role === "admin");
-    if (authLink && user) {
-      authLink.textContent = "Log Out"; authLink.href = "./index.html";
-      authLink.addEventListener("click", async function (e) {
-        e.preventDefault(); try { await api("/auth/logout", { method: "POST" }); } catch (err) {} clearSession(); window.location.href = "./index.html";
+  var menuButton = document.querySelector(".menu-toggle");
+  var navLinks = document.querySelector(".nav-links");
+  if (menuButton && navLinks) {
+    menuButton.onclick = function () {
+      if (navLinks.classList.contains("is-open")) {
+        navLinks.classList.remove("is-open");
+        menuButton.setAttribute("aria-expanded", "false");
+      } else {
+        navLinks.classList.add("is-open");
+        menuButton.setAttribute("aria-expanded", "true");
+      }
+    };
+  }
+}
+async function setupLoginPage() {
+  var form = document.getElementById("login-form");
+  if (!form) {
+    return;
+  }
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    showMessage("login-message", "");
+
+    var identifier = document.getElementById("login-identifier").value;
+    var password = document.getElementById("login-password").value;
+
+    try {
+      var data = await apiRequest("/auth/login", "POST", {
+        username: identifier,
+        password: password
       });
-    }
-    var menuBtn = document.querySelector(".menu-toggle"), menu = document.querySelector(".nav-links");
-    if (menuBtn && menu) menuBtn.addEventListener("click", function () { menuBtn.setAttribute("aria-expanded", String(menu.classList.toggle("is-open"))); });
-  }
-  async function initLogin() {
-    var form = $("login-form"), message = $("login-message");
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault(); msg(message, "");
-      try {
-        var data = await api("/auth/login", { method: "POST", body: JSON.stringify({ username: form.elements.identifier.value, password: form.elements.password.value }) });
-        var user = setSession(data);
-        window.location.href = user.role === "admin" ? "./admin.html" : "./profile.html";
-      } catch (err) {
-        msg(message, err.status === 401 ? "Username or password is incorrect. If you don't have an account, create one below." : err.message, true);
+
+      saveSession(data);
+
+      if (data.user.role === "admin") {
+        window.location.href = "./admin.html";
+      } else {
+        window.location.href = "./profile.html";
       }
-    });
-  }
-
-  async function initRegister() {
-    fillAreas($("known-areas"), AREAS);
-    var form = $("register-form"), message = $("register-message");
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault(); msg(message, "");
-      try {
-        var data = await api("/auth/register", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
-        setSession(data); window.location.href = "./profile.html";
-      } catch (err) { msg(message, err.message, true); }
-    });
-  }
-
-  async function initProfile() {
-    var form = $("profile-form"), message = $("profile-message"), logoutBtn = $("logout-button");
-    var user = null; try { user = await restoreSession(); } catch (e) { msg(message, e.message, true); }
-    if (!user) { $("profile-login-prompt").hidden = false; }
-    else {
-      form.hidden = false; logoutBtn.hidden = false;
-      ["username","name","email","area"].forEach(function (f) { form.elements[f].value = user[f] || ""; });
-      form.elements.backup.value = user.backup || "None";
-    }
-    fillAreas($("known-areas"), AREAS);
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      try {
-        var data = await api("/users/me", { method: "PUT", body: JSON.stringify({ name: form.elements.name.value, area: form.elements.area.value, backup: form.elements.backup.value }) });
-        saveUser(data.user); sessionPromise = Promise.resolve(data.user); msg(message, "Profile updated.");
-      } catch (err) { msg(message, err.message, true); }
-    });
-    logoutBtn.addEventListener("click", async function () { try { await api("/auth/logout", { method: "POST" }); } catch (e) {} clearSession(); window.location.href = "./index.html"; });
-
-    async function loadSavedTips() {
-      var target = $("saved-tips");
-      var empty = '<div class="empty-state">No saved tips yet. Browse <a href="./tips.html">community tips</a> to bookmark one.</div>';
-      if (!getUser()) { target.innerHTML = empty; return; }
-      var tips = await api("/tips?bookmarked=true");
-      if (!tips.length) { target.innerHTML = empty; return; }
-      target.innerHTML = tips.map(function (tip) {
-        return '<article class="tip-card"><span class="tip-category">' + esc(tip.category) + '</span><h3>' + esc(tip.title) + '</h3><p>' + esc(tip.body) +
-          '</p><button class="confirm-button" type="button" data-unsave="' + esc(tip.id) + '">Remove bookmark</button></article>';
-      }).join("");
-    }
-    $("saved-tips").addEventListener("click", async function (e) {
-      var btn = e.target.closest("[data-unsave]"); if (!btn) return;
-      try { await api("/tips/" + encodeURIComponent(btn.dataset.unsave) + "/bookmark", { method: "POST" }); await loadSavedTips(); }
-      catch (err) { msg(message, err.message, true); }
-    });
-    try { await loadSavedTips(); } catch (e) { msg(message, e.message, true); }
-  }
-  function renderReportCards(target, reports, user) {
-    var STATUS_CLASS = { "Power On":"status-power-on", "Outage":"status-outage", "Low Voltage / Fluctuating":"status-low-voltage" };
-    if (!reports.length) { target.innerHTML = '<div class="empty-state">No reports to show.</div>'; return; }
-    target.innerHTML = reports.map(function (r) {
-      var confirmed = !!(user && r.confirmedByCurrentUser);
-      return '<article class="report-card"><div class="report-copy">' +
-        '<div class="report-meta"><h3>' + esc(r.area) + '</h3><span class="badge ' + (STATUS_CLASS[r.status] || "status-outage") + '">' + esc(r.status) + '</span></div>' +
-        (r.notes ? '<p class="report-notes">' + esc(r.notes) + '</p>' : '') +
-        '<div class="report-subline">' + (r.duration ? '<span class="report-duration">' + esc(r.duration) + '</span>' : '') +
-        '<time class="report-time" datetime="' + esc(r.createdAt) + '">' + esc(formatTime(r.createdAt)) + '</time></div></div>' +
-        '<div class="report-actions">' + (r.verified ? '<span class="verified" title="Verified by an admin">&#10003;</span>' : '') +
-        '<button class="confirm-button" type="button" data-confirm="' + esc(r.id) + '"' + (confirmed ? " disabled" : "") + '>' +
-        (confirmed ? "Confirmed" : "Confirm / Upvote") + ' (' + (Number(r.confirmations) || 0) + ')</button></div></article>';
-    }).join("");
-  }
-
-  async function initFeed() {
-    var reports = [];
-    function visible() {
-      var area = $("area-search").value.trim().toLowerCase(), status = $("status-filter").value, order = $("sort-order").value;
-      return reports.filter(function (r) { return r.area.toLowerCase().indexOf(area) !== -1 && (!status || r.status === status); })
-        .sort(function (a,b) { var d = new Date(a.createdAt) - new Date(b.createdAt); return order === "oldest" ? d : -d; });
-    }
-    function render() {
-      var items = visible(), list = $("report-list");
-      if (!items.length) { list.innerHTML = '<div class="empty-state">' + (reports.length ? "No reports match these filters. Try another area or status." : "No reports yet. Be the first to share an update.") + '</div>'; return; }
-      renderReportCards(list, items, getUser());
-    }
-    async function refresh() {
-      var hours = Number($("recency-filter").value);
-      var q = hours ? "?since=" + encodeURIComponent(new Date(Date.now() - hours * 3600000).toISOString()) : "";
-      reports = await api("/reports" + q);
-      fillAreas($("known-areas"), Array.from(new Set(AREAS.concat(reports.map(function (r) { return r.area; }), getUser() ? [getUser().area] : []))));
-      render();
-    }
-    try { await restoreSession(); await refresh(); } catch (e) { msg($("feed-message"), e.message, true); }
-
-    $("filter-form").addEventListener("input", render);
-    $("filter-form").addEventListener("change", function (e) { if (e.target.id === "recency-filter") refresh().catch(function (err) { msg($("feed-message"), err.message, true); }); else render(); });
-    $("clear-filters").addEventListener("click", function () { $("filter-form").reset(); refresh().catch(function (err) { msg($("feed-message"), err.message, true); }); });
-    $("report-list").addEventListener("click", async function (e) {
-      var btn = e.target.closest("[data-confirm]"); if (!btn) return;
-      if (!getUser()) { $("feed-message").innerHTML = 'Please <a href="./login.html">log in</a> to confirm a report.'; return; }
-      try { await api("/reports/" + encodeURIComponent(btn.dataset.confirm) + "/confirm", { method: "POST" }); msg($("feed-message"), "Thanks for confirming this report."); await refresh(); }
-      catch (err) { msg($("feed-message"), err.message, true); }
-    });
-
-    var dialog = $("report-dialog"), form = $("report-form");
-    function closeDialog() { if (dialog.open) dialog.close(); }
-    $("open-report").addEventListener("click", function () { var signedIn = !!getUser(); $("report-login-note").hidden = signedIn; $("report-fields").hidden = !signedIn; $("submit-report").hidden = !signedIn; msg($("report-message"), ""); dialog.showModal(); });
-    $("close-report").addEventListener("click", closeDialog);
-    $("cancel-report").addEventListener("click", closeDialog);
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      try { await api("/reports", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) }); form.reset(); msg($("report-message"), "Your report was shared."); await refresh(); setTimeout(closeDialog, 650); }
-      catch (err) { msg($("report-message"), err.message, true); }
-    });
-  }
-
-  async function loadAdvisories() {
-    var target = $("advisory-strip"); if (!target) return;
-    try {
-      var items = (await api("/advisories")).slice(0, 3);
-      if (!items.length) { target.hidden = true; return; }
-      target.hidden = false;
-      target.innerHTML = '<h2 class="advisory-strip-title">Community advisories</h2>' + items.map(function (a) {
-        return '<div class="advisory-item"><strong>' + esc(a.area || "All areas") + ':</strong> ' + esc(a.message) + '</div>';
-      }).join("");
-    } catch (e) { target.hidden = false; target.innerHTML = '<p class="form-message error">' + esc(e.message) + '</p>'; }
-  }
-  async function initSummary() {
-    var select = $("summary-area"), cards = $("summary-cards");
-    async function render() {
-      var area = select.value, s = await api("/areas/" + encodeURIComponent(area) + "/summary");
-      function card(icon, label, value, detail) {
-        return '<article class="summary-card"><span class="summary-icon" aria-hidden="true">' + icon + '</span><div class="summary-copy"><p>' + esc(label) +
-          '</p><div class="summary-value">' + esc(value) + '</div><div class="summary-detail">' + esc(detail) + '</div></div></article>';
+    } catch (error) {
+      if (error.message.indexOf("incorrect") !== -1) {
+        showMessage("login-message", "Username or password is incorrect.");
+      } else {
+        showMessage("login-message", error.message);
       }
-      cards.innerHTML = [
-        card("!", "Recent reports (24h)", s.reportsLast24Hours, "In " + area),
-        card("!", "Active outages / fluctuations", s.activeOutagesAndFluctuations, "Needs attention"),
-        card("i", "Dominant / latest status", s.latestStatus || "No data", s.mostCommonStatus ? "Most reported: " + s.mostCommonStatus : "Latest report will appear here")
-      ].join("");
     }
+  };
+}
+
+async function setupRegisterPage() {
+  var form = document.getElementById("register-form");
+  if (!form) {
+    return;
+  }
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    showMessage("register-message", "");
+
+    var details = {
+      name: form.elements.name.value,
+      username: form.elements.username.value,
+      email: form.elements.email.value,
+      password: form.elements.password.value,
+      area: form.elements.area.value,
+      backup: form.elements.backup.value
+    };
+
     try {
-      await restoreSession();
-      var reports = await api("/reports"), user = getUser();
-      var areas = Array.from(new Set(AREAS.concat(reports.map(function (r) { return r.area; }), user ? [user.area] : [])));
-      fillAreas(select, areas, true);
-      select.value = areas.indexOf(user && user.area ? user.area : "Haatso") !== -1 ? (user && user.area ? user.area : "Haatso") : "Haatso";
-      await render();
-    } catch (e) { cards.innerHTML = '<div class="empty-state">' + esc(e.message) + '</div>'; }
-    select.addEventListener("change", function () { render().catch(function (e) { cards.innerHTML = '<div class="empty-state">' + esc(e.message) + '</div>'; }); });
+      var data = await apiRequest("/auth/register", "POST", details);
+      saveSession(data);
+      window.location.href = "./profile.html";
+    } catch (error) {
+      showMessage("register-message", error.message);
+    }
+  };
+}
+async function setupProfilePage() {
+  var form = document.getElementById("profile-form");
+  if (!form) {
+    return;
   }
 
-  async function initTips() {
-    var list = $("tips-list");
-    async function load() {
-      try {
-        var q = [], category = $("tip-category").value, search = $("tip-search").value.trim();
-        if (category) q.push("category=" + encodeURIComponent(category));
-        if (search) q.push("search=" + encodeURIComponent(search));
-        var tips = await api("/tips" + (q.length ? "?" + q.join("&") : ""));
-        var user = getUser();
-        if (!tips.length) { list.innerHTML = '<div class="empty-state">No tips match your filters.</div>'; return; }
-        list.innerHTML = tips.map(function (tip) {
-          var action = user ? '<button class="confirm-button" type="button" data-save="' + esc(tip.id) + '">' + (tip.bookmarked ? "Remove bookmark" : "Bookmark tip") + '</button>'
-            : '<a class="confirm-button" href="./login.html">Log in to bookmark</a>';
-          return '<article class="tip-card"><span class="tip-category">' + esc(tip.category) + '</span><h2>' + esc(tip.title) + '</h2><p>' + esc(tip.body) + '</p>' + action + '</article>';
-        }).join("");
-      } catch (e) { list.innerHTML = '<div class="empty-state">' + esc(e.message) + '</div>'; }
-    }
-    try { await restoreSession(); } catch (e) { list.innerHTML = '<div class="empty-state">' + esc(e.message) + '</div>'; return; }
-    await load();
-    $("tip-category").addEventListener("change", load);
-    $("tip-search").addEventListener("input", load);
-    list.addEventListener("click", async function (e) {
-      var btn = e.target.closest("[data-save]"); if (!btn) return;
-      try { await api("/tips/" + encodeURIComponent(btn.dataset.save) + "/bookmark", { method: "POST" }); await load(); }
-      catch (err) { list.innerHTML = '<div class="empty-state">' + esc(err.message) + '</div>'; }
-    });
-  }
-  async function initAdmin() {
-    var denied = $("admin-denied"), content = $("admin-content"), msgEl = $("advisory-message");
-    var user = null; try { user = await restoreSession(); } catch (e) { denied.textContent = e.message; denied.hidden = false; return; }
-    if (!user || user.role !== "admin") { denied.hidden = false; return; }
-    content.hidden = false;
+  var user = await loadCurrentUser();
+  var prompt = document.getElementById("profile-login-prompt");
+  var logoutButton = document.getElementById("logout-button");
 
-    async function loadReports() {
-      var data = await Promise.all([api("/reports"), api("/admin/metrics")]);
-      var reports = data[0], metrics = data[1];
-      $("admin-metrics").innerHTML =
-        '<article class="metric-card"><p>Total reports</p><strong>' + metrics.totalReports + '</strong></article>' +
-        '<article class="metric-card"><p>Active outage areas</p><strong>' + metrics.activeOutageAreas + '</strong></article>' +
-        '<article class="metric-card"><p>Registered users</p><strong>' + metrics.registeredUsers + '</strong></article>';
-      $("admin-reports").innerHTML = reports.length ? reports.map(function (r) {
-        var verify = r.verified ? '' : '<button class="button button-secondary" type="button" data-verify="' + esc(r.id) + '">Verify</button>';
-        return '<tr><td><strong>' + esc(r.area) + '</strong></td><td>' + esc(r.status) + '</td><td>' + esc(r.notes || "No additional notes") + '<br>' + esc(r.verified ? "Verified" : "Needs review") +
-          '</td><td>' + esc(formatTime(r.createdAt)) + '</td><td><div class="admin-actions">' + verify +
-          '<button class="button button-secondary" type="button" data-delete-report="' + esc(r.id) + '">Delete</button></div></td></tr>';
-      }).join("") : '<tr><td colspan="5">There are no reports to moderate.</td></tr>';
-    }
-
-    async function loadAdvisoryList() {
-      var advisories = await api("/advisories");
-      $("advisory-list").innerHTML = advisories.length ? advisories.map(function (a) {
-        return '<li><strong>' + esc(a.area ? a.area + ": " : "All areas: ") + '</strong>' + esc(a.message) +
-          '<div class="small-muted">' + esc(formatTime(a.createdAt)) + '</div><div class="advisory-actions">' +
-          '<button class="confirm-button" type="button" data-edit-advisory="' + esc(a.id) + '">Edit</button> ' +
-          '<button class="confirm-button" type="button" data-delete-advisory="' + esc(a.id) + '">Delete</button></div></li>';
-      }).join("") : '<li class="small-muted">No advisories have been posted.</li>';
-    }
-
-    function resetAdvisoryForm() {
-      var form = $("advisory-form"); form.reset(); form.elements.id.value = "";
-      $("advisory-form-heading").textContent = "Add an advisory"; $("advisory-submit").textContent = "Publish advisory"; $("cancel-advisory-edit").hidden = true;
-    }
-
-    try { await Promise.all([loadReports(), loadAdvisoryList()]); } catch (e) { msg(msgEl, e.message, true); }
-
-    $("admin-reports").addEventListener("click", async function (e) {
-      var btn = e.target.closest("[data-verify], [data-delete-report]"); if (!btn) return;
-      try {
-        if (btn.dataset.verify) await api("/reports/" + encodeURIComponent(btn.dataset.verify) + "/verify", { method: "PUT" });
-        else await api("/reports/" + encodeURIComponent(btn.dataset.deleteReport), { method: "DELETE" });
-        await loadReports();
-      } catch (err) { msg(msgEl, err.message, true); }
-    });
-
-    $("advisory-list").addEventListener("click", async function (e) {
-      var edit = e.target.closest("[data-edit-advisory]"), del = e.target.closest("[data-delete-advisory]");
-      try {
-        if (edit) {
-          var selected = (await api("/advisories")).find(function (a) { return String(a.id) === String(edit.dataset.editAdvisory); });
-          if (!selected) throw new Error("Advisory could not be found.");
-          var form = $("advisory-form"); form.elements.id.value = selected.id; form.elements.area.value = selected.area || ""; form.elements.message.value = selected.message;
-          $("advisory-form-heading").textContent = "Edit advisory"; $("advisory-submit").textContent = "Save changes"; $("cancel-advisory-edit").hidden = false;
-        } else if (del) { await api("/advisories/" + encodeURIComponent(del.dataset.deleteAdvisory), { method: "DELETE" }); await loadAdvisoryList(); }
-      } catch (err) { msg(msgEl, err.message, true); }
-    });
-
-    $("cancel-advisory-edit").addEventListener("click", resetAdvisoryForm);
-    $("advisory-form").addEventListener("submit", async function (e) {
-      e.preventDefault(); var form = e.currentTarget; msg(msgEl, "");
-      try {
-        var payload = JSON.stringify({ area: form.elements.area.value, message: form.elements.message.value });
-        if (form.elements.id.value) { await api("/advisories/" + encodeURIComponent(form.elements.id.value), { method: "PUT", body: payload }); msg(msgEl, "Advisory updated."); }
-        else { await api("/advisories", { method: "POST", body: payload }); msg(msgEl, "Advisory published."); }
-        resetAdvisoryForm(); await loadAdvisoryList();
-      } catch (err) { msg(msgEl, err.message, true); }
-    });
+  if (!user) {
+    prompt.hidden = false;
+    form.hidden = true;
+    logoutButton.hidden = true;
+    return;
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    setupNav();
-    if ($("filter-form")) { initFeed(); loadAdvisories(); }
-    if ($("summary-area")) initSummary();
-    if ($("tips-list")) initTips();
-    if ($("profile-form")) initProfile();
-    if ($("login-form")) initLogin();
-    if ($("register-form")) initRegister();
-    if ($("admin-content")) initAdmin();
-  });
-})();
+  prompt.hidden = true;
+  form.hidden = false;
+  logoutButton.hidden = false;
+
+  form.elements.username.value = user.username || "";
+  form.elements.name.value = user.name || "";
+  form.elements.email.value = user.email || "";
+  form.elements.area.value = user.area || "";
+  form.elements.backup.value = user.backup || "None";
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    showMessage("profile-message", "");
+
+    try {
+      var data = await apiRequest("/users/me", "PUT", {
+        name: form.elements.name.value,
+        area: form.elements.area.value,
+        backup: form.elements.backup.value
+      });
+
+      localStorage.setItem("currentUser", JSON.stringify(data.user));
+      showMessage("profile-message", "Profile updated.");
+    } catch (error) {
+      showMessage("profile-message", error.message);
+    }
+  };
+
+  logoutButton.onclick = async function () {
+    try {
+      await apiRequest("/auth/logout", "POST");
+    } catch (error) {
+    }
+    clearSession();
+    window.location.href = "./index.html";
+  };
+
+  loadSavedTips();
+}
+
+async function loadSavedTips() {
+  var box = document.getElementById("saved-tips");
+  if (!box) {
+    return;
+  }
+
+  var user = getCurrentUser();
+  if (!user) {
+    box.innerHTML = '<p class="empty-state">No saved tips yet. Browse <a href="./tips.html">community tips</a> to bookmark one.</p>';
+    return;
+  }
+
+  try {
+    var tips = await apiRequest("/tips?bookmarked=true", "GET");
+    if (tips.length === 0) {
+      box.innerHTML = '<p class="empty-state">No saved tips yet. Browse <a href="./tips.html">community tips</a> to bookmark one.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < tips.length; i++) {
+      var tip = tips[i];
+      html += '<div class="tip-card">';
+      html += '<span class="tip-category">' + tip.category + '</span>';
+      html += '<h3>' + tip.title + '</h3>';
+      html += '<p>' + tip.body + '</p>';
+      html += '<button class="confirm-button" onclick="removeBookmark(' + tip.id + ')">Remove bookmark</button>';
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  } catch (error) {
+    box.innerHTML = '<p class="empty-state">Could not load saved tips.</p>';
+  }
+}
+
+async function removeBookmark(id) {
+  try {
+    await apiRequest("/tips/" + id + "/bookmark", "POST");
+    loadSavedTips();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+async function setupFeedPage() {
+  var list = document.getElementById("report-list");
+  if (!list) {
+    return;
+  }
+
+  await loadCurrentUser();
+  loadAdvisories();
+  loadReports();
+
+  var filterForm = document.getElementById("filter-form");
+  filterForm.oninput = function () {
+    loadReports();
+  };
+  filterForm.onchange = function () {
+    loadReports();
+  };
+
+  document.getElementById("clear-filters").onclick = function () {
+    filterForm.reset();
+    loadReports();
+  };
+
+  var openButton = document.getElementById("open-report");
+  var dialog = document.getElementById("report-dialog");
+  var closeButton = document.getElementById("close-report");
+  var cancelButton = document.getElementById("cancel-report");
+  var reportForm = document.getElementById("report-form");
+
+  openButton.onclick = function () {
+    var user = getCurrentUser();
+    var note = document.getElementById("report-login-note");
+    var fields = document.getElementById("report-fields");
+    var submit = document.getElementById("submit-report");
+
+    if (user) {
+      note.hidden = true;
+      fields.hidden = false;
+      submit.hidden = false;
+    } else {
+      note.hidden = false;
+      fields.hidden = true;
+      submit.hidden = true;
+    }
+
+    showMessage("report-message", "");
+    dialog.showModal();
+  };
+
+  closeButton.onclick = function () {
+    dialog.close();
+  };
+
+  cancelButton.onclick = function () {
+    dialog.close();
+  };
+
+  reportForm.onsubmit = async function (event) {
+    event.preventDefault();
+
+    var details = {
+      area: reportForm.elements.area.value,
+      status: reportForm.elements.status.value,
+      notes: reportForm.elements.notes.value,
+      duration: reportForm.elements.duration.value
+    };
+
+    try {
+      await apiRequest("/reports", "POST", details);
+      reportForm.reset();
+      showMessage("report-message", "Your report was shared.");
+      loadReports();
+      setTimeout(function () {
+        dialog.close();
+      }, 700);
+    } catch (error) {
+      showMessage("report-message", error.message);
+    }
+  };
+}
+
+async function loadReports() {
+  var list = document.getElementById("report-list");
+  if (!list) {
+    return;
+  }
+
+  var areaSearch = document.getElementById("area-search").value.toLowerCase();
+  var status = document.getElementById("status-filter").value;
+  var recency = document.getElementById("recency-filter").value;
+  var sortOrder = document.getElementById("sort-order").value;
+
+  var url = "/reports";
+  if (recency) {
+    var since = new Date(Date.now() - Number(recency) * 60 * 60 * 1000).toISOString();
+    url = "/reports?since=" + encodeURIComponent(since);
+  }
+
+  try {
+    var reports = await apiRequest(url, "GET");
+    var filtered = [];
+
+    for (var i = 0; i < reports.length; i++) {
+      var report = reports[i];
+      var matchesArea = report.area.toLowerCase().indexOf(areaSearch) !== -1;
+      var matchesStatus = status === "" || report.status === status;
+      if (matchesArea && matchesStatus) {
+        filtered.push(report);
+      }
+    }
+
+    filtered.sort(function (a, b) {
+      if (sortOrder === "oldest") {
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      }
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+
+    showReports(filtered);
+  } catch (error) {
+    showMessage("feed-message", error.message);
+  }
+}
+function showReports(reports) {
+  var list = document.getElementById("report-list");
+  var user = getCurrentUser();
+
+  if (reports.length === 0) {
+    list.innerHTML = '<p class="empty-state">No reports to show.</p>';
+    return;
+  }
+
+  var html = "";
+  for (var i = 0; i < reports.length; i++) {
+    var report = reports[i];
+    var statusClass = "status-outage";
+    if (report.status === "Power On") {
+      statusClass = "status-power-on";
+    } else if (report.status === "Low Voltage / Fluctuating") {
+      statusClass = "status-low-voltage";
+    }
+
+    var confirmText = "Confirm / Upvote (" + report.confirmations + ")";
+    var disabled = "";
+    if (report.confirmedByCurrentUser) {
+      confirmText = "Confirmed (" + report.confirmations + ")";
+      disabled = "disabled";
+    }
+
+    html += '<article class="report-card">';
+    html += '<div class="report-copy">';
+    html += '<div class="report-meta"><h3>' + report.area + '</h3>';
+    html += '<span class="badge ' + statusClass + '">' + report.status + '</span></div>';
+    if (report.notes) {
+      html += '<p class="report-notes">' + report.notes + '</p>';
+    }
+    html += '<div class="report-subline">';
+    if (report.duration) {
+      html += '<span class="report-duration">' + report.duration + '</span>';
+    }
+    html += '<span class="report-time">' + new Date(report.createdAt).toLocaleString() + '</span>';
+    html += '</div></div>';
+    html += '<div class="report-actions">';
+    if (report.verified) {
+      html += '<span class="verified">Verified</span>';
+    }
+    html += '<button class="confirm-button" ' + disabled + ' onclick="confirmReport(' + report.id + ')">' + confirmText + '</button>';
+    html += '</div></article>';
+  }
+
+  list.innerHTML = html;
+}
+
+async function confirmReport(id) {
+  var user = getCurrentUser();
+  if (!user) {
+    showMessage("feed-message", "Please log in to confirm a report.");
+    return;
+  }
+
+  try {
+    await apiRequest("/reports/" + id + "/confirm", "POST");
+    showMessage("feed-message", "Thanks for confirming this report.");
+    loadReports();
+  } catch (error) {
+    showMessage("feed-message", error.message);
+  }
+}
+
+async function loadAdvisories() {
+  var box = document.getElementById("advisory-strip");
+  if (!box) {
+    return;
+  }
+
+  try {
+    var advisories = await apiRequest("/advisories", "GET");
+    if (advisories.length === 0) {
+      box.hidden = true;
+      return;
+    }
+
+    var html = '<h2 class="advisory-strip-title">Community advisories</h2>';
+    var limit = advisories.length;
+    if (limit > 3) {
+      limit = 3;
+    }
+
+    for (var i = 0; i < limit; i++) {
+      var advisory = advisories[i];
+      var area = advisory.area || "All areas";
+      html += '<div class="advisory-item"><strong>' + area + ':</strong> ' + advisory.message + '</div>';
+    }
+
+    box.hidden = false;
+    box.innerHTML = html;
+  } catch (error) {
+    box.hidden = true;
+  }
+}
+async function setupSummaryPage() {
+  var select = document.getElementById("summary-area");
+  if (!select) {
+    return;
+  }
+
+  await loadCurrentUser();
+  var user = getCurrentUser();
+  var reports = [];
+
+  try {
+    reports = await apiRequest("/reports", "GET");
+  } catch (error) {
+  }
+
+  var areas = ["East Legon", "Madina", "Haatso", "Kumasi"];
+  for (var i = 0; i < reports.length; i++) {
+    if (areas.indexOf(reports[i].area) === -1) {
+      areas.push(reports[i].area);
+    }
+  }
+  if (user && user.area && areas.indexOf(user.area) === -1) {
+    areas.push(user.area);
+  }
+
+  var options = "";
+  for (var j = 0; j < areas.length; j++) {
+    options += '<option value="' + areas[j] + '">' + areas[j] + '</option>';
+  }
+  select.innerHTML = options;
+
+  if (user && user.area) {
+    select.value = user.area;
+  } else {
+    select.value = "Haatso";
+  }
+
+  loadSummary();
+  select.onchange = function () {
+    loadSummary();
+  };
+}
+
+async function loadSummary() {
+  var select = document.getElementById("summary-area");
+  var cards = document.getElementById("summary-cards");
+  var area = select.value;
+
+  try {
+    var summary = await apiRequest("/areas/" + encodeURIComponent(area) + "/summary", "GET");
+
+    var html = "";
+    html += '<article class="summary-card"><div class="summary-copy"><p>Recent reports (24h)</p><div class="summary-value">' + summary.reportsLast24Hours + '</div><div class="summary-detail">In ' + area + '</div></div></article>';
+    html += '<article class="summary-card"><div class="summary-copy"><p>Active outages / fluctuations</p><div class="summary-value">' + summary.activeOutagesAndFluctuations + '</div><div class="summary-detail">Needs attention</div></div></article>';
+    html += '<article class="summary-card"><div class="summary-copy"><p>Dominant / latest status</p><div class="summary-value">' + (summary.latestStatus || "No data") + '</div><div class="summary-detail">' + (summary.mostCommonStatus ? "Most reported: " + summary.mostCommonStatus : "Latest report will appear here") + '</div></div></article>';
+
+    cards.innerHTML = html;
+  } catch (error) {
+    cards.innerHTML = '<p class="empty-state">' + error.message + '</p>';
+  }
+}
+async function setupTipsPage() {
+  var list = document.getElementById("tips-list");
+  if (!list) {
+    return;
+  }
+
+  await loadCurrentUser();
+  loadTips();
+
+  document.getElementById("tip-category").onchange = function () {
+    loadTips();
+  };
+
+  document.getElementById("tip-search").oninput = function () {
+    loadTips();
+  };
+}
+
+async function loadTips() {
+  var list = document.getElementById("tips-list");
+  var category = document.getElementById("tip-category").value;
+  var search = document.getElementById("tip-search").value;
+
+  var url = "/tips";
+  var params = [];
+  if (category) {
+    params.push("category=" + encodeURIComponent(category));
+  }
+  if (search) {
+    params.push("search=" + encodeURIComponent(search));
+  }
+  if (params.length > 0) {
+    url = "/tips?" + params.join("&");
+  }
+
+  try {
+    var tips = await apiRequest(url, "GET");
+    var user = getCurrentUser();
+
+    if (tips.length === 0) {
+      list.innerHTML = '<p class="empty-state">No tips match your filters.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < tips.length; i++) {
+      var tip = tips[i];
+      html += '<article class="tip-card">';
+      html += '<span class="tip-category">' + tip.category + '</span>';
+      html += '<h2>' + tip.title + '</h2>';
+      html += '<p>' + tip.body + '</p>';
+
+      if (user) {
+        var text = "Bookmark tip";
+        if (tip.bookmarked) {
+          text = "Remove bookmark";
+        }
+        html += '<button class="confirm-button" onclick="toggleTipBookmark(' + tip.id + ')">' + text + '</button>';
+      } else {
+        html += '<a class="confirm-button" href="./login.html">Log in to bookmark</a>';
+      }
+
+      html += '</article>';
+    }
+
+    list.innerHTML = html;
+  } catch (error) {
+    list.innerHTML = '<p class="empty-state">' + error.message + '</p>';
+  }
+}
+
+async function toggleTipBookmark(id) {
+  try {
+    await apiRequest("/tips/" + id + "/bookmark", "POST");
+    loadTips();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+async function setupAdminPage() {
+  var content = document.getElementById("admin-content");
+  if (!content) {
+    return;
+  }
+
+  var user = await loadCurrentUser();
+  var denied = document.getElementById("admin-denied");
+
+  if (!user || user.role !== "admin") {
+    denied.hidden = false;
+    content.hidden = true;
+    return;
+  }
+
+  denied.hidden = true;
+  content.hidden = false;
+
+  loadAdminMetrics();
+  loadAdminReports();
+  loadAdminAdvisories();
+
+  var form = document.getElementById("advisory-form");
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+
+    var details = {
+      area: form.elements.area.value,
+      message: form.elements.message.value
+    };
+
+    try {
+      if (form.elements.id.value) {
+        await apiRequest("/advisories/" + form.elements.id.value, "PUT", details);
+        showMessage("advisory-message", "Advisory updated.");
+      } else {
+        await apiRequest("/advisories", "POST", details);
+        showMessage("advisory-message", "Advisory published.");
+      }
+
+      form.reset();
+      form.elements.id.value = "";
+      document.getElementById("advisory-form-heading").textContent = "Add an advisory";
+      document.getElementById("advisory-submit").textContent = "Publish advisory";
+      document.getElementById("cancel-advisory-edit").hidden = true;
+      loadAdminAdvisories();
+    } catch (error) {
+      showMessage("advisory-message", error.message);
+    }
+  };
+
+  document.getElementById("cancel-advisory-edit").onclick = function () {
+    form.reset();
+    form.elements.id.value = "";
+    document.getElementById("advisory-form-heading").textContent = "Add an advisory";
+    document.getElementById("advisory-submit").textContent = "Publish advisory";
+    document.getElementById("cancel-advisory-edit").hidden = true;
+  };
+}
+
+async function loadAdminMetrics() {
+  try {
+    var metrics = await apiRequest("/admin/metrics", "GET");
+    document.getElementById("admin-metrics").innerHTML =
+      '<article class="metric-card"><p>Total reports</p><strong>' + metrics.totalReports + '</strong></article>' +
+      '<article class="metric-card"><p>Active outage areas</p><strong>' + metrics.activeOutageAreas + '</strong></article>' +
+      '<article class="metric-card"><p>Registered users</p><strong>' + metrics.registeredUsers + '</strong></article>';
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+
+async function loadAdminReports() {
+  try {
+    var reports = await apiRequest("/reports", "GET");
+    var html = "";
+
+    if (reports.length === 0) {
+      html = '<tr><td colspan="5">There are no reports to moderate.</td></tr>';
+    }
+
+    for (var i = 0; i < reports.length; i++) {
+      var report = reports[i];
+      html += '<tr>';
+      html += '<td><strong>' + report.area + '</strong></td>';
+      html += '<td>' + report.status + '</td>';
+      html += '<td>' + (report.notes || "No additional notes") + '<br>' + (report.verified ? "Verified" : "Needs review") + '</td>';
+      html += '<td>' + new Date(report.createdAt).toLocaleString() + '</td>';
+      html += '<td><div class="admin-actions">';
+      if (!report.verified) {
+        html += '<button class="button button-secondary" onclick="verifyReport(' + report.id + ')">Verify</button>';
+      }
+      html += '<button class="button button-secondary" onclick="deleteReport(' + report.id + ')">Delete</button>';
+      html += '</div></td></tr>';
+    }
+
+    document.getElementById("admin-reports").innerHTML = html;
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+
+async function verifyReport(id) {
+  try {
+    await apiRequest("/reports/" + id + "/verify", "PUT");
+    loadAdminReports();
+    loadAdminMetrics();
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+
+async function deleteReport(id) {
+  try {
+    await apiRequest("/reports/" + id, "DELETE");
+    loadAdminReports();
+    loadAdminMetrics();
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+async function loadAdminAdvisories() {
+  try {
+    var advisories = await apiRequest("/advisories", "GET");
+    var html = "";
+
+    if (advisories.length === 0) {
+      html = '<li class="small-muted">No advisories have been posted.</li>';
+    }
+
+    for (var i = 0; i < advisories.length; i++) {
+      var advisory = advisories[i];
+      var area = advisory.area || "All areas";
+      html += '<li><strong>' + area + ':</strong> ' + advisory.message;
+      html += '<div class="small-muted">' + new Date(advisory.createdAt).toLocaleString() + '</div>';
+      html += '<div class="advisory-actions">';
+      html += '<button class="confirm-button" onclick="startEditAdvisory(' + advisory.id + ')">Edit</button>';
+      html += '<button class="confirm-button" onclick="deleteAdvisory(' + advisory.id + ')">Delete</button>';
+      html += '</div></li>';
+    }
+
+    document.getElementById("advisory-list").innerHTML = html;
+    window.adminAdvisories = advisories;
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+
+function startEditAdvisory(id) {
+  var advisories = window.adminAdvisories || [];
+  var selected = null;
+
+  for (var i = 0; i < advisories.length; i++) {
+    if (advisories[i].id == id) {
+      selected = advisories[i];
+    }
+  }
+
+  if (!selected) {
+    showMessage("advisory-message", "Advisory could not be found.");
+    return;
+  }
+
+  var form = document.getElementById("advisory-form");
+  form.elements.id.value = selected.id;
+  form.elements.area.value = selected.area || "";
+  form.elements.message.value = selected.message;
+  document.getElementById("advisory-form-heading").textContent = "Edit advisory";
+  document.getElementById("advisory-submit").textContent = "Save changes";
+  document.getElementById("cancel-advisory-edit").hidden = false;
+}
+
+async function deleteAdvisory(id) {
+  try {
+    await apiRequest("/advisories/" + id, "DELETE");
+    loadAdminAdvisories();
+  } catch (error) {
+    showMessage("advisory-message", error.message);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  await loadCurrentUser();
+  setupNav();
+  setupLoginPage();
+  setupRegisterPage();
+  setupProfilePage();
+  setupFeedPage();
+  setupSummaryPage();
+  setupTipsPage();
+  setupAdminPage();
+});
