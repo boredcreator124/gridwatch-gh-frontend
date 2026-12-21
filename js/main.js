@@ -29,6 +29,18 @@ function showMessage(id, text) {
   }
 }
 
+function safeText(text) {
+  if (text === null || text === undefined) {
+    return "";
+  }
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function apiRequest(path, method, body) {
   var options = {
     method: method || "GET",
@@ -262,9 +274,9 @@ async function loadSavedTips() {
     for (var i = 0; i < tips.length; i++) {
       var tip = tips[i];
       html += '<div class="tip-card">';
-      html += '<span class="tip-category">' + tip.category + '</span>';
-      html += '<h3>' + tip.title + '</h3>';
-      html += '<p>' + tip.body + '</p>';
+      html += '<span class="tip-category">' + safeText(tip.category) + '</span>';
+      html += '<h3>' + safeText(tip.title) + '</h3>';
+      html += '<p>' + safeText(tip.body) + '</p>';
       html += '<button class="confirm-button" onclick="removeBookmark(' + tip.id + ')">Remove bookmark</button>';
       html += '</div>';
     }
@@ -433,14 +445,14 @@ function showReports(reports) {
 
     html += '<article class="report-card">';
     html += '<div class="report-copy">';
-    html += '<div class="report-meta"><h3>' + report.area + '</h3>';
-    html += '<span class="badge ' + statusClass + '">' + report.status + '</span></div>';
+    html += '<div class="report-meta"><h3>' + safeText(report.area) + '</h3>';
+    html += '<span class="badge ' + statusClass + '">' + safeText(report.status) + '</span></div>';
     if (report.notes) {
-      html += '<p class="report-notes">' + report.notes + '</p>';
+      html += '<p class="report-notes">' + safeText(report.notes) + '</p>';
     }
     html += '<div class="report-subline">';
     if (report.duration) {
-      html += '<span class="report-duration">' + report.duration + '</span>';
+      html += '<span class="report-duration">' + safeText(report.duration) + '</span>';
     }
     html += '<span class="report-time">' + new Date(report.createdAt).toLocaleString() + '</span>';
     html += '</div></div>';
@@ -493,7 +505,7 @@ async function loadAdvisories() {
     for (var i = 0; i < limit; i++) {
       var advisory = advisories[i];
       var area = advisory.area || "All areas";
-      html += '<div class="advisory-item"><strong>' + area + ':</strong> ' + advisory.message + '</div>';
+      html += '<div class="advisory-item"><strong>' + safeText(area) + ':</strong> ' + safeText(advisory.message) + '</div>';
     }
 
     box.hidden = false;
@@ -612,7 +624,7 @@ async function loadTips() {
       var tip = tips[i];
       html += '<article class="tip-card">';
       html += '<span class="tip-category">' + tip.category + '</span>';
-      html += '<h2>' + tip.title + '</h2>';
+      html += '<h2>' + safeText(tip.title) + '</h2>';
       html += '<p>' + tip.body + '</p>';
 
       if (user) {
@@ -726,9 +738,9 @@ async function loadAdminReports() {
     for (var i = 0; i < reports.length; i++) {
       var report = reports[i];
       html += '<tr>';
-      html += '<td><strong>' + report.area + '</strong></td>';
-      html += '<td>' + report.status + '</td>';
-      html += '<td>' + (report.notes || "No additional notes") + '<br>' + (report.verified ? "Verified" : "Needs review") + '</td>';
+      html += '<td><strong>' + safeText(report.area) + '</strong></td>';
+      html += '<td>' + safeText(report.status) + '</td>';
+      html += '<td>' + safeText(report.notes || "No additional notes") + '<br>' + (report.verified ? "Verified" : "Needs review") + '</td>';
       html += '<td>' + new Date(report.createdAt).toLocaleString() + '</td>';
       html += '<td><div class="admin-actions">';
       if (!report.verified) {
@@ -775,7 +787,7 @@ async function loadAdminAdvisories() {
     for (var i = 0; i < advisories.length; i++) {
       var advisory = advisories[i];
       var area = advisory.area || "All areas";
-      html += '<li><strong>' + area + ':</strong> ' + advisory.message;
+      html += '<li><strong>' + safeText(area) + ':</strong> ' + safeText(advisory.message);
       html += '<div class="small-muted">' + new Date(advisory.createdAt).toLocaleString() + '</div>';
       html += '<div class="advisory-actions">';
       html += '<button class="confirm-button" onclick="startEditAdvisory(' + advisory.id + ')">Edit</button>';
