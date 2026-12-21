@@ -12,7 +12,7 @@
 
 ## Login Details
 - **Admin:** Username/Email: `admin@gridwatch.gh` (or `gridwatch_admin`) | Password: `DcU72Kq..PZ4ghJ`
-- **Test User (example):** Username: `testuser` | Password: `password123` (you can also create your own account on the Register page)
+- **Test User (example):** Username: `testuser` | Password: ` password123` (you can also create your own account on the Register page)
 
 ## Feature Checklist
 - [x] User registration and login
