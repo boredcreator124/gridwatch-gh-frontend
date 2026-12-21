@@ -470,7 +470,7 @@ function showReports(reports) {
     html += '</div></div>';
     html += '<div class="report-actions">';
     if (report.verified) {
-      html += '<span class="verified">Verified</span>';
+      html += '<span class="verified"><span aria-hidden="true">✓</span> Verified</span>';
     }
     html += '<button class="confirm-button" ' + disabled + ' onclick="confirmReport(' + report.id + ')">' + confirmText + '</button>';
     html += '</div></article>';

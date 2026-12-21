@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GRIDWATCH GH | Home</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/config.js"></script>
   <script defer src="./js/main.js"></script>
@@ -72,7 +73,12 @@
 
   <dialog class="modal" id="report-dialog">
     <form class="form-card modal-card" id="report-form">
-      <h2>Post a report</h2>
+      <div class="modal-heading">
+        <h2>Post a report</h2>
+        <button class="icon-button" type="button" id="close-report" aria-label="Close report form">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
       <p class="form-note" id="report-login-note" hidden>Please <a href="./login.html">log in</a> before posting a report.</p>
 
       <div id="report-fields">
@@ -103,7 +109,6 @@
       <div class="form-actions">
         <button class="button button-secondary" type="button" id="cancel-report">Cancel</button>
         <button class="button button-primary" id="submit-report" type="submit">Share report</button>
-        <button class="icon-button" type="button" id="close-report">Close</button>
       </div>
     </form>
   </dialog>
