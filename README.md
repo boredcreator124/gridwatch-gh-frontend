@@ -7,7 +7,7 @@ GRIDWATCH GH (Community Power Outage Log & Backup Planner)
 GRIDWATCH GH is a simple web app that helps people in Ghana share power updates in their area. Users can create an account, log in, and save their neighborhood and backup power setup. After logging in, users can post outage reports (area, status, duration/notes, and time), search/filter reports, confirm reports in their area, read and bookmark safety tips, and view a summary for a selected area. Admin users can also verify or delete reports, manage advisories, and see basic platform metrics.
 
 ## Deployment Links
-- Frontend (GitHub Pages): `<https://boredcreator124.github.io/gridwatch-gh-frontend/`
+- Frontend (GitHub Pages): `https://boredcreator124.github.io/gridwatch-gh-frontend/`
 - Backend (Render): `https://gridwatch-gh-backend-1-bb0s.onrender.com`
 
 ## Login Details
