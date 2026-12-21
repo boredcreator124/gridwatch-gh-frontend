@@ -14,21 +14,21 @@
 - **Admin:** Username/Email: `admin@gridwatch.gh` (or `gridwatch_admin`) | Password: `DcU72Kq..PZ4ghJ`
 - **Test User (example):** Username: `testuser` | Password: ` password123` (you can also create your own account on the Register page)
 
-## Feature Checklist
-- [x] User registration and login
-- [x] User can set city/suburb/neighborhood and preferred backup setup (Inverter, Solar, Power bank, None, Other)
-- [x] User can edit profile details (name, area, backup setup)
-- [x] User can post live power status reports
-- [x] Report includes area/neighborhood, status (Power On, Outage, Low Voltage / Fluctuating), estimated duration/notes, and timestamp
-- [x] Search and filter reports by area, status, and recency
-- [x] Users can confirm/upvote recent reports in their area
-- [x] Safety & Energy-Saving Tips section included
-- [x] Users can filter/search tips and bookmark helpful guides
-- [x] Users can view a summary of recent reports for their chosen area
-- [x] Admin actions are restricted to admin role
-- [x] Admin can verify or delete false/spam outage reports
-- [x] Admin can publish, edit, and delete official safety advisories
-- [x] Admin can view basic platform metrics (total reports, active outage areas, registered users)
+## Feature Checklist (with ✅ or ❌ for each requirement)
+- ✅ User registration and login
+- ✅ User can set city/suburb/neighborhood and preferred backup setup (Inverter, Solar, Power bank, None, Other)
+- ✅ User can edit profile details (name, area, backup setup)
+- ✅ User can post live power status reports
+- ✅ Report includes area/neighborhood, status (Power On, Outage, Low Voltage / Fluctuating), estimated duration/notes, and timestamp
+- ✅ Search and filter reports by area, status, and recency
+- ✅ Users can confirm/upvote recent reports in their area
+- ✅ Safety & Energy-Saving Tips section included
+- ✅ Users can filter/search tips and bookmark helpful guides
+- ✅ Users can view a summary of recent reports for their chosen area
+- ✅ Admin actions are restricted to admin role
+- ✅ Admin can verify or delete false/spam outage reports
+- ✅ Admin can publish, edit, and delete official safety advisories
+- ✅ Admin can view basic platform metrics (total reports, active outage areas, registered users)
 
 ## Installation Instructions (How to Run Locally)
 1. Clone or download this frontend repository.
