@@ -176,6 +176,57 @@ async function setupLoginPage() {
   };
 }
 
+function setupPasswordResetRequestPage() {
+  var form = document.getElementById("password-reset-request-form");
+  if (!form) {
+    return;
+  }
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    showMessage("password-reset-request-message", "");
+
+    try {
+      var result = await apiRequest("/auth/password-reset-requests", "POST", {
+        email: form.elements.email.value
+      });
+      form.reset();
+      showMessage("password-reset-request-message", result.message);
+    } catch (error) {
+      showMessage("password-reset-request-message", error.message, true);
+    }
+  };
+}
+
+function setupPasswordResetPage() {
+  var form = document.getElementById("password-reset-form");
+  if (!form) {
+    return;
+  }
+
+  form.onsubmit = async function (event) {
+    event.preventDefault();
+    showMessage("password-reset-message", "");
+
+    if (form.elements.newPassword.value !== form.elements.confirmPassword.value) {
+      showMessage("password-reset-message", "The new passwords do not match.", true);
+      return;
+    }
+
+    try {
+      var result = await apiRequest("/auth/password-reset", "POST", {
+        email: form.elements.email.value,
+        token: form.elements.token.value,
+        newPassword: form.elements.newPassword.value
+      });
+      form.reset();
+      showMessage("password-reset-message", result.message);
+    } catch (error) {
+      showMessage("password-reset-message", error.message, true);
+    }
+  };
+}
+
 async function setupRegisterPage() {
   var form = document.getElementById("register-form");
   if (!form) {
@@ -214,17 +265,24 @@ async function setupProfilePage() {
   var user = await loadCurrentUser();
   var prompt = document.getElementById("profile-login-prompt");
   var logoutButton = document.getElementById("logout-button");
+  var passwordSection = document.getElementById("password-change-section");
 
   if (!user) {
     prompt.hidden = false;
     form.hidden = true;
     logoutButton.hidden = true;
+    if (passwordSection) {
+      passwordSection.hidden = true;
+    }
     return;
   }
 
   prompt.hidden = true;
   form.hidden = false;
   logoutButton.hidden = false;
+  if (passwordSection) {
+    passwordSection.hidden = false;
+  }
 
   form.elements.username.value = user.username || "";
   form.elements.name.value = user.name || "";
@@ -250,6 +308,31 @@ async function setupProfilePage() {
       showMessage("profile-message", error.message);
     }
   };
+
+  var passwordForm = document.getElementById("password-change-form");
+  if (passwordForm) {
+    passwordForm.onsubmit = async function (event) {
+      event.preventDefault();
+      showMessage("password-change-message", "");
+
+      if (passwordForm.elements.newPassword.value !== passwordForm.elements.confirmPassword.value) {
+        showMessage("password-change-message", "The new passwords do not match.", true);
+        return;
+      }
+
+      try {
+        var result = await apiRequest("/users/me/password", "PUT", {
+          currentPassword: passwordForm.elements.currentPassword.value,
+          newPassword: passwordForm.elements.newPassword.value
+        });
+        saveSession(result);
+        passwordForm.reset();
+        showMessage("password-change-message", "Password changed successfully.");
+      } catch (error) {
+        showMessage("password-change-message", error.message, true);
+      }
+    };
+  }
 
   logoutButton.onclick = async function () {
     try {
@@ -688,6 +771,8 @@ async function setupAdminPage() {
   loadAdminMetrics();
   loadAdminReports();
   loadAdminAdvisories();
+  loadAdminPasswordResetRequests();
+  window.setInterval(loadAdminPasswordResetRequests, 30000);
 
   var form = document.getElementById("advisory-form");
   form.onsubmit = async function (event) {
@@ -725,6 +810,83 @@ async function setupAdminPage() {
     document.getElementById("advisory-submit").textContent = "Publish advisory";
     document.getElementById("cancel-advisory-edit").hidden = true;
   };
+}
+
+async function loadAdminPasswordResetRequests() {
+  try {
+    var requests = await apiRequest("/admin/password-reset-requests", "GET");
+    var html = "";
+    var pendingCount = 0;
+
+    if (requests.length === 0) {
+      html = '<tr><td colspan="5">There are no password reset requests.</td></tr>';
+    }
+
+    for (var i = 0; i < requests.length; i++) {
+      var request = requests[i];
+      if (request.status === "pending") {
+        pendingCount++;
+      }
+      html += "<tr>";
+      html += "<td>" + safeText(request.name) + " (" + safeText(request.username) + ")</td>";
+      html += "<td>" + safeText(request.email) + "</td>";
+      html += "<td>" + new Date(request.createdAt).toLocaleString() + "</td>";
+      html += "<td>" + safeText(request.status);
+      if (request.status === "approved" && request.tokenExpiresAt) {
+        html += "<br>Code expires " + new Date(request.tokenExpiresAt).toLocaleString();
+      }
+      html += "</td><td><div class=\"admin-actions\">";
+      if (request.status === "pending") {
+        html += '<button class="button button-secondary" onclick="approvePasswordResetRequest(' + Number(request.id) + ')">Approve</button>';
+        html += '<button class="button button-secondary" onclick="rejectPasswordResetRequest(' + Number(request.id) + ')">Reject</button>';
+      }
+      html += "</div></td></tr>";
+    }
+
+    window.adminPasswordResetRequests = requests;
+    document.getElementById("password-reset-requests").innerHTML = html;
+    var notification = document.getElementById("admin-notification");
+    notification.hidden = pendingCount === 0;
+    document.getElementById("admin-notification-text").textContent =
+      pendingCount + (pendingCount === 1
+        ? " password reset request needs your review."
+        : " password reset requests need your review.");
+  } catch (error) {
+    showMessage("password-reset-admin-message", error.message, true);
+  }
+}
+
+async function approvePasswordResetRequest(id) {
+  try {
+    var result = await apiRequest("/admin/password-reset-requests/" + id + "/approve", "POST");
+    var requests = window.adminPasswordResetRequests || [];
+    var email = "the user";
+    for (var i = 0; i < requests.length; i++) {
+      if (String(requests[i].id) === String(id)) {
+        email = requests[i].email;
+        break;
+      }
+    }
+
+    var message = document.getElementById("password-reset-token-result");
+    message.textContent = "Approved for " + email + ". Verify the user's identity separately, then give this one-time code to them privately. It expires in 15 minutes: " + result.resetToken;
+    message.hidden = false;
+    showMessage("password-reset-admin-message", "");
+    loadAdminPasswordResetRequests();
+  } catch (error) {
+    showMessage("password-reset-admin-message", error.message, true);
+  }
+}
+
+async function rejectPasswordResetRequest(id) {
+  try {
+    await apiRequest("/admin/password-reset-requests/" + id + "/reject", "POST");
+    document.getElementById("password-reset-token-result").hidden = true;
+    showMessage("password-reset-admin-message", "Password reset request rejected.");
+    loadAdminPasswordResetRequests();
+  } catch (error) {
+    showMessage("password-reset-admin-message", error.message, true);
+  }
 }
 
 async function loadAdminMetrics() {
@@ -852,6 +1014,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   await loadCurrentUser();
   setupNav();
   setupLoginPage();
+  setupPasswordResetRequestPage();
+  setupPasswordResetPage();
   setupRegisterPage();
   setupProfilePage();
   setupFeedPage();

@@ -68,6 +68,23 @@
       <button class="button button-secondary" id="logout-button" type="button" hidden>Log out</button>
     </form>
 
+    <section class="content-panel password-change-panel" id="password-change-section" hidden>
+      <h2>Change password</h2>
+      <form id="password-change-form" class="stack-form">
+        <label>Current password
+          <input name="currentPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <label>New password
+          <input name="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <label>Confirm new password
+          <input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <p class="form-message" id="password-change-message" role="status"></p>
+        <button class="button button-primary" type="submit">Change password</button>
+      </form>
+    </section>
+
     <section>
       <h2>Saved tips</h2>
       <div id="saved-tips"></div>

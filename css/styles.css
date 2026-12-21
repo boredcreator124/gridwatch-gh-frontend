@@ -242,8 +242,11 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .profile-heading p { margin-bottom: 0; }
 .profile-avatar { width: 56px; height: 56px; flex: 0 0 56px; display: block; border: 2px solid var(--blue-soft); border-radius: 50%; background: var(--blue-soft); object-fit: cover; }
+.password-change-panel { margin-top: 20px; }
 .content-panel { padding: 21px; }
 .content-panel h2 { font-size: 1.25rem; text-transform: none; }
+.notification-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0; padding: 12px 15px; border: 1px solid #bfdbfe; border-radius: 9px; color: var(--navy); background: var(--blue-soft); }
+.notification-banner a { flex: 0 0 auto; font-weight: 700; }
 .small-muted { color: var(--muted); font-size: .84rem; }
 .tip-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 20px 0; }
 .tip-toolbar .small-muted { margin-bottom: 5px; }
@@ -299,6 +302,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   .form-actions, .button-row, .profile-actions { align-items: stretch; flex-direction: column; }
   .form-actions .button, .button-row .button, .profile-actions .button { width: 100%; }
   .form-card { padding: 21px 17px; }
+  .notification-banner { align-items: flex-start; flex-direction: column; }
   .moderation-table { min-width: 620px; }
 }
 .advisory-strip { padding: 16px 18px; border: 1px solid #bfdbfe; border-left: 4px solid var(--blue); border-radius: var(--radius); background: var(--blue-soft); margin-bottom: 22px; }

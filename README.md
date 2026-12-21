@@ -16,6 +16,8 @@
 
 ## Feature Checklist (with ✅ or ❌ for each requirement)
 - ✅ User registration and login
+- ✅ Users can request a password reset for administrator review and change a password while signed in
+- ✅ Users receive inline password-action feedback, and admins see dashboard notifications for pending reset requests
 - ✅ User can set city/suburb/neighborhood and preferred backup setup (Inverter, Solar, Power bank, None, Other)
 - ✅ User can edit profile details (name, area, backup setup)
 - ✅ User can post live power status reports

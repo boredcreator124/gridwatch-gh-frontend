@@ -33,10 +33,35 @@
       <h1>Admin Dashboard</h1>
       <p>Manage reports and advisories.</p>
       <p class="form-message" id="admin-auth-message" role="status"></p>
+      <div class="notification-banner" id="admin-notification" role="status" aria-live="polite" hidden>
+        <span id="admin-notification-text"></span>
+        <a href="#password-reset-queue">Review requests</a>
+      </div>
 
       <section>
         <h2>Metrics</h2>
         <div class="metric-grid" id="admin-metrics"></div>
+      </section>
+
+      <section class="content-panel">
+        <h2 id="password-reset-queue">Password reset requests</h2>
+        <p class="small-muted">Verify the person's identity through a separate trusted channel before approving a request. The one-time code expires after 15 minutes; give it to the user privately.</p>
+        <p class="form-message" id="password-reset-admin-message" role="status"></p>
+        <div class="empty-state" id="password-reset-token-result" hidden></div>
+        <div class="table-wrap">
+          <table class="moderation-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Requested</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="password-reset-requests"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="content-panel">
