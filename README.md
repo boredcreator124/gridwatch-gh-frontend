@@ -10,13 +10,12 @@ A static HTML/CSS/JS frontend for GRIDWATCH GH. It lets users register/login, ma
 - Frontend (GitHub Pages): `<YOUR_GITHUB_PAGES_URL>`
 - Backend (Render): `<YOUR_RENDER_BACKEND_URL>`
 
-## Login Details
-- Admin:
-  - Email: `<ADMIN_EMAIL>`
-  - Password: `<ADMIN_PASSWORD>`
-- Test user (or register a new one):
-  - Username: `testuser`
-  - Password: `password123`
+## Accounts and Login
+- Standard users create an account from `register.html` and can log in with their username or email.
+- Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the backend environment to seed the administrator account. The password must be at least 12 characters.
+- The seeded administrator username is `gridwatch_admin`; sign in with that username or the configured admin email.
+- Both account types use `login.html`. Successful administrator sign-in opens `admin.html`; standard users are sent to `profile.html`.
+- Never put actual passwords, tokens, or database URLs in this README or commit them to Git. Use the backend `.env` for local secrets and the hosting provider's environment settings for deployment.
 
 ## Feature Checklist
 - [x] User registration and login
@@ -32,7 +31,7 @@ A static HTML/CSS/JS frontend for GRIDWATCH GH. It lets users register/login, ma
 - [x] Admin metrics (total reports, active outage areas, registered users)
 
 ## Installation Instructions (Local)
-1. Start the backend first (see `../gridwatch-gh-backend/README.md`) on `http://127.0.0.1:3001`.
+1. Start the backend first from `../gridwatch-gh-backend` with `npm install` and `npm start`. It listens on `http://127.0.0.1:3001` by default.
 2. Confirm API URL in `js/config.js`:
    ```js
    window.GRIDWATCH_API_URL = window.GRIDWATCH_API_URL || 'http://127.0.0.1:3001/api';
@@ -53,9 +52,12 @@ A static HTML/CSS/JS frontend for GRIDWATCH GH. It lets users register/login, ma
    ```
 4. Ensure backend `CORS_ORIGINS` includes your GitHub Pages origin.
 
-## AI Accountability & Attribution Log
-| AI Tool | Task | What I Modified/Verified |
-|---|---|---|
-| GitHub Copilot / ChatGPT (example) | UI wiring/debugging ideas for fetch and DOM rendering | Verified API contracts, fixed rendering/state issues, tested flows manually, and ensured escaping/UX behavior. |
+## AI Accountability & Attribution
+An AI assistant using Copilot SDK in VS Code helped integrate frontend API calls, consolidate page scripts, implement role-based login redirects, and update this documentation.
 
-**Reflection (2-3 sentences):** I tested the main user and admin flows end-to-end against the running API and confirmed report, tip, profile, and advisory actions persisted in PostgreSQL. I personally adjusted the frontend to use a deployable config-based API URL and fixed small UI issues found during testing. I understand and can explain the submitted code.
+## Verification
+- JavaScript syntax checks and browser smoke checks passed for the report feed, area filter, tips, area summary, login redirects, and guest/admin access states.
+- The backend health endpoint and public read APIs responded successfully. Unauthenticated login and admin-metrics requests were rejected.
+- Successful login with real user/admin credentials and admin write actions should be tested privately with configured accounts. Do not publish credentials in this README.
+
+**Reflection (write in your own words):** Describe what you learned, which parts you tested yourself, and how the role-based login and admin checks work.
