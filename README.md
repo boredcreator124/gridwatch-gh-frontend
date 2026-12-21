@@ -1,22 +1,18 @@
 # GRIDWATCH GH Frontend
 
-## Project Name
-GRIDWATCH GH (Community Power Outage Log & Backup Planner)
+## Project Name and Project Overview
+**Project Name:** GRIDWATCH GH (Community Power Outage Log & Backup Planner)
 
-## Project Overview
-GRIDWATCH GH is a simple web app that helps people in Ghana share power updates in their area. Users can create an account, log in, and save their neighborhood and backup power setup. After logging in, users can post outage reports (area, status, duration/notes, and time), search/filter reports, confirm reports in their area, read and bookmark safety tips, and view a summary for a selected area. Admin users can also verify or delete reports, manage advisories, and see basic platform metrics.
+**Project Overview:** GRIDWATCH GH is a simple web app that helps people in Ghana share and check power updates in their area. A user can register, log in, and save their neighborhood and backup power setup (Inverter, Solar, Power bank, None, or Other). Logged-in users can post outage reports with area/neighborhood, status (Power On, Outage, Low Voltage / Fluctuating), estimated duration/notes, and timestamp. Users can search and filter reports by area, status, and recency, confirm/upvote recent reports in their area, read and bookmark safety/energy-saving tips, and view a summary of recent reports for a chosen area. Admin users can verify or delete false/spam reports, publish/edit/delete official safety advisories, and view basic platform metrics.
 
-## Deployment Links
-- Frontend (GitHub Pages): `https://boredcreator124.github.io/gridwatch-gh-frontend/`
-- Backend (Render): `https://gridwatch-gh-backend-1-bb0s.onrender.com`
+## Deployment Link (Frontend and Backend)
+- Frontend (GitHub Pages): https://boredcreator124.github.io/gridwatch-gh-frontend/
+- Backend (GitHub Pages): https://boredcreator124.github.io/gridwatch-gh-backend/
+- Backend (Render): https://gridwatch-gh-backend-1-bb0s.onrender.com
 
 ## Login Details
-Use an account you created on the Register page, or use the admin account set in the backend environment.
-
-- Test User (example): Username: `testuser` | Password: `password123`
-- Admin: Email/Username: `<ADMIN_EMAIL or gridwatch_admin>` | Password: `<ADMIN_PASSWORD set in backend .env/Render>`
-
-Note: Do not publish real admin passwords in GitHub.
+- **Admin:** Username/Email: `admin@gridwatch.gh` (or `gridwatch_admin`) | Password: `DcU72Kq..PZ4ghJ`
+- **Test User (example):** Username: `testuser` | Password: `password123` (you can also create your own account on the Register page)
 
 ## Feature Checklist
 - [x] User registration and login
@@ -24,33 +20,35 @@ Note: Do not publish real admin passwords in GitHub.
 - [x] User can edit profile details (name, area, backup setup)
 - [x] User can post live power status reports
 - [x] Report includes area/neighborhood, status (Power On, Outage, Low Voltage / Fluctuating), estimated duration/notes, and timestamp
-- [x] Users can search and filter reports by area, status, and recency
+- [x] Search and filter reports by area, status, and recency
 - [x] Users can confirm/upvote recent reports in their area
-- [x] Safety & Energy-Saving Tips section is included
-- [x] Users can filter/search tips and bookmark helpful tips
+- [x] Safety & Energy-Saving Tips section included
+- [x] Users can filter/search tips and bookmark helpful guides
 - [x] Users can view a summary of recent reports for their chosen area
 - [x] Admin actions are restricted to admin role
 - [x] Admin can verify or delete false/spam outage reports
 - [x] Admin can publish, edit, and delete official safety advisories
 - [x] Admin can view basic platform metrics (total reports, active outage areas, registered users)
 
-## Installation Instructions (Run Locally)
-1. Download or clone this frontend project.
-2. Make sure the backend is running first (see backend README).
-3. Open `js/config.js` and check the API URL:
+## Installation Instructions (How to Run Locally)
+1. Clone or download this frontend repository.
+2. Make sure the backend is running locally first (from the backend repo).
+   - In the backend folder, create a `.env` file, run `npm install`, then run `npm start`.
+   - Backend should run on `http://127.0.0.1:3001`.
+3. Check the frontend API URL in `js/config.js`:
    ```js
    window.GRIDWATCH_API_URL = window.GRIDWATCH_API_URL || "http://127.0.0.1:3001/api";
    ```
-4. Open the frontend with a local server (do not use file://).
-   - Option A (VS Code): Right-click `index.html` and use Live Server.
-   - Option B (Node): run `npx serve .` in the frontend folder.
-5. Open the local URL shown (for example `http://localhost:3000`).
-6. Register a user or log in with the admin account.
+4. Open the frontend using a local server (do not open with `file://`).
+   - VS Code option: right-click `index.html` and choose **Open with Live Server**.
+   - Terminal option: run `npx serve .` in the frontend folder.
+5. Open the local URL shown (for example `http://localhost:3000` or the Live Server URL).
+6. Register a new user, or log in with the admin details above.
 
 ## AI Accountability & Attribution Log
-| AI Tool | What it was used for | What I changed/checked myself |
+| AI Tool | Task | What I Modified/Verified Myself |
 |---|---|---|
-| GitHub Copilot (VS Code) | Helped with debugging and testing frontend JavaScript and page connections. | I checked the login flow, report form, filters, bookmark buttons, and admin page to make sure they worked with my backend. |
-| GitHub Copilot (VS Code) | I reviewed the code, edited the parts I needed, and tested the main pages in the browser. |
+| GitHub Copilot (VS Code) | Helped with debugging and testing frontend JavaScript and page connections. | I tested login/register, profile update, report posting, filters, confirm/upvote, tips bookmark, and admin actions to make sure they worked with the backend API. |
+| GitHub Copilot (VS Code) | Helped fix small UI issues and simplify code. | I reviewed the code changes, edited the HTML/CSS/JS where needed, and checked the pages in the browser for normal user and admin flows. |
 
-**Reflection (Personal):** I learned how to connect frontend pages to backend API routes using `fetch()` and how to show different pages for normal users and admins. One issue I fixed was the login session not updating properly after sign-in, so I adjusted the session handling and tested login, logout, profile update, and admin access again.
+**Reflection (2-3 sentences):** I learned how to connect a simple frontend to an Express/PostgreSQL backend using fetch requests and how to show different views for users and admins. One bug I fixed was the login session not updating properly after sign-in, which made the page still look logged out. I fixed the session handling in the frontend JavaScript and tested login, logout, profile updates, and admin access again.
