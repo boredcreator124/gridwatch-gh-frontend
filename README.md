@@ -51,6 +51,6 @@ Note: Do not publish real admin passwords in GitHub.
 | AI Tool | What it was used for | What I changed/checked myself |
 |---|---|---|
 | GitHub Copilot (VS Code) | Helped with debugging and testing frontend JavaScript and page connections. | I checked the login flow, report form, filters, bookmark buttons, and admin page to make sure they worked with my backend. |
-| GitHub Copilot (VS Code) | Helped simplify code and fix small UI/logic bugs. | I reviewed the code, edited the parts I needed, and tested the main pages in the browser. |
+| GitHub Copilot (VS Code) | I reviewed the code, edited the parts I needed, and tested the main pages in the browser. |
 
 **Reflection (Personal):** I learned how to connect frontend pages to backend API routes using `fetch()` and how to show different pages for normal users and admins. One issue I fixed was the login session not updating properly after sign-in, so I adjusted the session handling and tested login, logout, profile update, and admin access again.
