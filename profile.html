@@ -1,51 +1,71 @@
-﻿<!doctype html>
-<!-- User profile, preferred area, backup setup, and saved community tips. -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your profile | GRIDWATCH GH</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | GRIDWATCH GH</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/config.js"></script>
   <script defer src="./js/main.js"></script>
 </head>
 <body>
-  <header class="site-header"><nav class="navbar container" aria-label="Main navigation">
-    <a class="brand" href="./index.html">
-      <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
-      GRIDWATCH GH
-    </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
-    <div class="nav-links" id="primary-links"><a href="./index.html#feed">Feed</a>    <a href="./area-summary.html">Area Summary</a><a href="./tips.html">Tips</a><a class="active" href="./profile.html">Profile</a><a class="admin-link" href="./admin.html" hidden>Admin</a><a class="auth-link" href="./login.html">Log In</a></div>
-  </nav></header>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="brand" href="./index.html">GRIDWATCH GH</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
+      <div class="nav-links" id="primary-links">
+        <a href="./index.html#feed">Feed</a>
+        <a href="./area-summary.html">Area Summary</a>
+        <a href="./tips.html">Tips</a>
+        <a href="./profile.html" class="active">Profile</a>
+        <a class="admin-link" href="./admin.html" hidden>Admin</a>
+        <a class="auth-link" href="./login.html">Log In</a>
+      </div>
+    </nav>
+  </header>
   <main class="container page-content">
-    <div class="section-heading"><div><p class="eyebrow">Your GRIDWATCH GH account</p><h1>Profile</h1><p class="section-description">Manage your community details and revisit bookmarked tips.</p></div></div>
-    <div class="content-grid profile-layout">
-      <section class="content-panel profile-panel">
-        <h2>Profile details</h2>
-        <div id="profile-login-prompt" class="empty-state" hidden>Please <a href="./login.html">log in</a> to view and edit your profile.</div>
-        <form class="stack-form profile-form" id="profile-form" hidden>
-          <label>Username<input name="username" autocomplete="username" disabled></label>
-          <label>Full name<input name="name" required maxlength="80"></label>
-          <label>Email address<input name="email" type="email" disabled></label>
-          <label>Neighborhood<input name="area" list="known-areas" required maxlength="70"><datalist id="known-areas"></datalist></label>
-          <label>Backup power setup<select name="backup"><option>None</option><option>Power bank</option><option>Inverter</option><option>Solar</option><option>Other</option></select></label>
-          <p class="form-message" id="profile-message" role="status"></p>
-          <div class="profile-actions">
-            <button class="button button-primary" type="submit">Save changes</button>
-            <button class="button button-secondary" id="logout-button" type="button" hidden>Log out</button>
-          </div>
-        </form>
-      </section>
-      <section class="content-panel profile-panel">
-        <h2>Saved tips</h2>
-        <p class="small-muted">Bookmarked tips from the community safety guide.</p>
-        <div class="saved-list" id="saved-tips"></div>
-      </section>
-    </div>
+    <h1>My Profile</h1>
+    <p>Update your details here.</p>
+
+    <p id="profile-login-prompt" class="empty-state" hidden>Please <a href="./login.html">log in</a> to view your profile.</p>
+
+    <form id="profile-form" class="form-card stack-form" hidden>
+      <label>Username
+        <input name="username" type="text" disabled>
+      </label>
+
+      <label>Full name
+        <input name="name" type="text" required>
+      </label>
+
+      <label>Email address
+        <input name="email" type="email" disabled>
+      </label>
+
+      <label>Neighborhood
+        <input name="area" type="text" required>
+      </label>
+
+      <label>Backup power setup
+        <select name="backup">
+          <option>None</option>
+          <option>Power bank</option>
+          <option>Inverter</option>
+          <option>Solar</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <p class="form-message" id="profile-message"></p>
+
+      <button class="button button-primary" type="submit">Save changes</button>
+      <button class="button button-secondary" id="logout-button" type="button" hidden>Log out</button>
+    </form>
+
+    <section>
+      <h2>Saved tips</h2>
+      <div id="saved-tips"></div>
+    </section>
   </main>
-  <footer class="site-footer"><div class="container">Profile changes are saved to your account.</div></footer>
 </body>
 </html>
-
-

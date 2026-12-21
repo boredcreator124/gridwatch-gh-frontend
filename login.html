@@ -1,9 +1,8 @@
-﻿<!doctype html>
-<!-- Sign-in page for GRIDWATCH GH accounts. -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log in | GRIDWATCH GH</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/config.js"></script>
@@ -11,11 +10,8 @@
 </head>
 <body>
   <header class="site-header">
-    <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="./index.html">
-        <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
-        GRIDWATCH GH
-      </a>
+    <nav class="navbar container">
+      <a class="brand" href="./index.html">GRIDWATCH GH</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
       <div class="nav-links" id="primary-links">
         <a href="./index.html#feed">Feed</a>
@@ -23,29 +19,30 @@
         <a href="./tips.html">Tips</a>
         <a href="./profile.html">Profile</a>
         <a class="admin-link" href="./admin.html" hidden>Admin</a>
-        <a class="auth-link active" href="./login.html">Log In</a>
+        <a class="auth-link" href="./login.html" class="active">Log In</a>
       </div>
     </nav>
   </header>
-
   <main class="container narrow-page">
-    <section class="form-card auth-card" aria-labelledby="login-heading">
-      <p class="eyebrow">Community power updates</p>
-      <h1 id="login-heading">Welcome GridWatch GH</h1>
-      <p class="section-description">Log in to share outage updates, confirm community reports, and save helpful tips.</p>
+    <section class="form-card auth-card">
+      <h1>Log in</h1>
+      <p>Log in to post reports, confirm reports, and save tips.</p>
 
       <form id="login-form" class="stack-form">
-        <label>Username or email<input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="Enter your username or email" required></label>
-        <label>Password<input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+        <label>Username or email
+          <input id="login-identifier" name="identifier" type="text" placeholder="Enter your username or email" required>
+        </label>
 
-        <p class="form-message" id="login-message" role="status"></p>
+        <label>Password
+          <input id="login-password" name="password" type="password" placeholder="Enter your password" required>
+        </label>
+
+        <p class="form-message" id="login-message"></p>
         <button class="button button-primary full-width" type="submit">Log in</button>
       </form>
 
-      <p class="center-text">New to GRIDWATCH GH? <a href="./register.html">Create an account</a></p>
+      <p class="center-text">New here? <a href="./register.html">Create an account</a></p>
     </section>
   </main>
 </body>
 </html>
-
-

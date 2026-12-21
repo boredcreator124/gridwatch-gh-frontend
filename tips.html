@@ -1,34 +1,48 @@
-﻿<!doctype html>
-<!-- Safety and energy-saving tips with category filtering and bookmarks. -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Safety & energy tips | GRIDWATCH GH</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tips | GRIDWATCH GH</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/config.js"></script>
   <script defer src="./js/main.js"></script>
 </head>
 <body>
-  <header class="site-header"><nav class="navbar container" aria-label="Main navigation">
-    <a class="brand" href="./index.html">
-      <svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>
-      GRIDWATCH GH
-    </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
-    <div class="nav-links" id="primary-links"><a href="./index.html#feed">Feed</a>    <a href="./area-summary.html">Area Summary</a><a class="active" href="./tips.html">Tips</a><a href="./profile.html">Profile</a><a class="admin-link" href="./admin.html" hidden>Admin</a><a class="auth-link" href="./login.html">Log In</a></div>
-  </nav></header>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="brand" href="./index.html">GRIDWATCH GH</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
+      <div class="nav-links" id="primary-links">
+        <a href="./index.html#feed">Feed</a>
+        <a href="./area-summary.html">Area Summary</a>
+        <a href="./tips.html" class="active">Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a class="admin-link" href="./admin.html" hidden>Admin</a>
+        <a class="auth-link" href="./login.html">Log In</a>
+      </div>
+    </nav>
+  </header>
   <main class="container page-content">
-    <div class="section-heading"><div><p class="eyebrow">Stay safe, save energy</p><h1>Community Tips</h1><p class="section-description">Practical reminders for outages, backup power, and everyday energy use.</p></div></div>
+    <h1>Safety & Energy-Saving Tips</h1>
+    <p>Read helpful tips and bookmark the ones you like.</p>
+
     <div class="tip-toolbar">
-      <label class="area-picker">Filter by category<select id="tip-category"><option value="">All categories</option><option>Safety</option><option>Outage preparation</option><option>Energy saving</option></select></label>
-      <label class="area-picker">Search tips<input id="tip-search" type="search" placeholder="Search tips..."></label>
-      <p class="small-muted">Bookmark a tip to find it later in your profile.</p>
+      <label>Category
+        <select id="tip-category">
+          <option value="">All categories</option>
+          <option>Safety</option>
+          <option>Outage preparation</option>
+          <option>Energy saving</option>
+        </select>
+      </label>
+
+      <label>Search
+        <input id="tip-search" type="text" placeholder="Search tips">
+      </label>
     </div>
+
     <div class="tips-grid" id="tips-list"></div>
   </main>
-  <footer class="site-footer"><div class="container">Follow official safety guidance and your utility provider's instructions.</div></footer>
 </body>
 </html>
-
-

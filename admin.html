@@ -1,53 +1,84 @@
-﻿<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin dashboard | GRIDWATCH GH</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | GRIDWATCH GH</title>
   <link rel="stylesheet" href="./css/styles.css">
   <script defer src="./js/config.js"></script>
   <script defer src="./js/main.js"></script>
 </head>
 <body>
-  <header class="site-header"><nav class="navbar container" aria-label="Main navigation">
-    <a class="brand" href="./index.html"><svg class="brand-mark" viewBox="0 0 24 32" aria-hidden="true"><path d="M14 0 2 18h8l-1 14 13-20h-9z"></path></svg>GRIDWATCH GH</a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
-    <div class="nav-links" id="primary-links"><a href="./index.html#feed">Feed</a>    <a href="./area-summary.html">Area Summary</a><a href="./tips.html">Tips</a><a href="./profile.html">Profile</a><a class="admin-link active" href="./admin.html" hidden>Admin</a><a class="auth-link" href="./login.html">Log In</a></div>
-  </nav></header>
+  <header class="site-header">
+    <nav class="navbar container">
+      <a class="brand" href="./index.html">GRIDWATCH GH</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links">Menu</button>
+      <div class="nav-links" id="primary-links">
+        <a href="./index.html#feed">Feed</a>
+        <a href="./area-summary.html">Area Summary</a>
+        <a href="./tips.html">Tips</a>
+        <a href="./profile.html">Profile</a>
+        <a class="admin-link" href="./admin.html" hidden class="active">Admin</a>
+        <a class="auth-link" href="./login.html">Log In</a>
+      </div>
+    </nav>
+  </header>
   <main class="container page-content">
-    <div class="section-heading"><div><p class="eyebrow">Community management</p><h1>Admin dashboard</h1><p class="section-description">Review community reports and publish local advisories.</p></div></div>
-    <section id="admin-denied" class="empty-state" hidden>Admin access is restricted. <a href="./login.html">Sign in with an administrator account</a>.</section>
+    <div id="admin-denied" class="empty-state" hidden>
+      Admin access only. <a href="./login.html">Log in as an admin</a>.
+    </div>
+
     <div id="admin-content" hidden>
-      <section aria-labelledby="metrics-heading">
-        <h2 id="metrics-heading">Community metrics</h2>
+      <h1>Admin Dashboard</h1>
+      <p>Manage reports and advisories.</p>
+
+      <section>
+        <h2>Metrics</h2>
         <div class="metric-grid" id="admin-metrics"></div>
       </section>
+
       <section class="content-panel">
-        <h2>Moderate reports</h2>
+        <h2>Reports</h2>
         <div class="table-wrap">
           <table class="moderation-table">
-            <thead><tr><th>Area</th><th>Status</th><th>Details</th><th>Reported</th><th>Actions</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Status</th>
+                <th>Details</th>
+                <th>Reported</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
             <tbody id="admin-reports"></tbody>
           </table>
         </div>
       </section>
-      <section class="content-grid advisory-form">
-        <div class="content-panel">
-          <h2 id="advisory-form-heading">Add an advisory</h2>
-          <form id="advisory-form" class="stack-form">
-            <input name="id" type="hidden">
-            <label>Area (optional)<input name="area" maxlength="70" placeholder="All areas"></label>
-            <label>Advisory message<textarea name="message" rows="3" maxlength="500" required></textarea></label>
-            <p class="form-message" id="advisory-message" role="status"></p>
-            <div class="button-row"><button class="button button-primary" id="advisory-submit" type="submit">Publish advisory</button><button class="button button-secondary" id="cancel-advisory-edit" type="button" hidden>Cancel edit</button></div>
-          </form>
-        </div>
-        <div class="content-panel"><h2>Recent advisories</h2><ul class="advisory-list" id="advisory-list"></ul></div>
+
+      <section class="content-panel">
+        <h2 id="advisory-form-heading">Add an advisory</h2>
+        <form id="advisory-form" class="stack-form">
+          <input name="id" type="hidden">
+
+          <label>Area (optional)
+            <input name="area" type="text" placeholder="All areas">
+          </label>
+
+          <label>Message
+            <textarea name="message" rows="3" required></textarea>
+          </label>
+
+          <p class="form-message" id="advisory-message"></p>
+          <button class="button button-primary" id="advisory-submit" type="submit">Publish advisory</button>
+          <button class="button button-secondary" id="cancel-advisory-edit" type="button" hidden>Cancel edit</button>
+        </form>
+      </section>
+
+      <section class="content-panel">
+        <h2>Recent advisories</h2>
+        <ul class="advisory-list" id="advisory-list"></ul>
       </section>
     </div>
   </main>
-  <footer class="site-footer"><div class="container">Administrator tools are available to authorized accounts.</div></footer>
 </body>
 </html>
-
-
