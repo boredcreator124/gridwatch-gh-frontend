@@ -6,6 +6,10 @@ GRIDWATCH GH (Community Power Outage Log & Backup Planner)
 ## Project Overview
 A static HTML/CSS/JS frontend for GRIDWATCH GH. It lets users register/login, manage their neighborhood and backup setup, post and filter outage reports, confirm reports, view area summaries, read/bookmark safety tips, and gives admins tools to verify/delete reports, manage advisories, and view metrics.
 
+## JavaScript Files
+- `js/config.js` stores the backend API URL.
+- `js/main.js` contains all the page JavaScript (login, reports, tips, profile, and admin).
+
 ## Deployment Link
 - Frontend (GitHub Pages): `<YOUR_GITHUB_PAGES_URL>`
 - Backend (Render): `<YOUR_RENDER_BACKEND_URL>`
