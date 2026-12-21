@@ -241,7 +241,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 .profile-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .profile-heading p { margin-bottom: 0; }
-.profile-avatar { width: 76px; height: 76px; align-self: center; border: 3px solid var(--blue-soft); border-radius: 50%; background: var(--blue-soft); object-fit: cover; }
+.profile-avatar { width: 56px; height: 56px; flex: 0 0 56px; display: block; border: 2px solid var(--blue-soft); border-radius: 50%; background: var(--blue-soft); object-fit: cover; }
 .content-panel { padding: 21px; }
 .content-panel h2 { font-size: 1.25rem; text-transform: none; }
 .small-muted { color: var(--muted); font-size: .84rem; }
@@ -290,6 +290,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   .page-content { padding-top: 24px; }
   .filter-row { grid-template-columns: 1fr; }
   .filter-row input { grid-column: auto; }
+  .profile-heading { flex-direction: column; align-items: flex-start; }
+  .profile-avatar { width: 48px; height: 48px; flex-basis: 48px; }
   .report-card { flex-direction: column; gap: 12px; padding: 15px; }
   .report-actions { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
   .report-meta { gap: 7px; }
